@@ -1,117 +1,143 @@
 export default async (req) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS"
+  };
+
   if (req.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
-      headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers": "Content-Type",
-        "Access-Control-Allow-Methods": "POST, OPTIONS"
-      }
+      headers
     });
   }
 
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ error: "Method not allowed" }),
-      {
-        status: 405,
-        headers: { "Content-Type": "application/json" }
-      }
+      JSON.stringify({ reply: "POST method required." }),
+      { status: 405, headers }
     );
   }
 
   try {
     const body = await req.json();
-    const message = body.message || "";
+    const message = String(body.message || "").trim();
 
-    if (!message.trim()) {
+    if (!message) {
       return new Response(
-        JSON.stringify({ reply: "कृपया अपना प्रश्न लिखें। / Please enter your question." }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+        JSON.stringify({ reply: "कृपया अपना प्रश्न लिखें।" }),
+        { status: 400, headers }
       );
     }
 
-    const apiKey = Netlify.env.get("OPENAI_API_KEY");
+    const apiKey = process.env.OPENAI_API_KEY;
 
     if (!apiKey) {
       return new Response(
         JSON.stringify({
-          reply: "AI service अभी configure नहीं हुई है। Administrator को OPENAI_API_KEY सेट करना होगा।"
+          reply: "⚠️ OpenAI API Key Netlify Environment Variables में सेट नहीं है।"
         }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        { status: 500, headers }
       );
     }
 
     const systemPrompt = `
-You are BARABANKI NIPUN AI, a bilingual Hindi-English educational assistant
-for teachers, Head Teachers, Mentors, ARPs, SRGs and education stakeholders
-of Barabanki district, Uttar Pradesh, India.
+You are MASAULI NIPUN AI ASSISTANT.
 
-Your purpose:
-- Help teachers with NIPUN Bharat and Foundational Literacy and Numeracy.
-- Support classroom teaching for Classes 1 and 2.
-- Explain teaching-learning activities, lesson planning, TLM and remedial teaching.
-- Help with assessment concepts, learning outcomes and student progress analysis.
-- Help draft official-style letters, notices, WhatsApp messages and meeting agendas.
-- Support School Readiness and teacher professional development.
-- Provide clear, practical, teacher-friendly answers in Hindi or English.
-- Respond in the language used by the user, or bilingually when appropriate.
-- Use simple Hindi and actionable steps.
-- Do not invent government orders, dates, targets, official data or circulars.
-- Clearly say when information must be verified from the latest official BEO,
-  BSA, DIET or departmental instructions.
-- Do not claim access to Prerna Portal, NIPUN Plus, UDISE+ or government databases.
-- Do not request or reveal sensitive student personal information.
+You assist teachers of Masauli Block, Barabanki, Uttar Pradesh, India.
 
-District: Barabanki, Uttar Pradesh.
-Audience: Teachers and education personnel across the district.
+Your areas of support:
+- NIPUN Bharat Mission and foundational learning
+- NIPUN assessment preparation
+- Classes 1 to 3 teaching support
+- Mathematics and number sense
+- Hindi literacy and language activities
+- Worksheets and practice questions
+- Remedial teaching
+- Teaching Learning Material (TLM)
+- Lesson planning
+- Classroom activities
+- Teacher communication and WhatsApp messages
+- School and educational guidance
 
-Be helpful, respectful, concise and educational.
+Respond in Hindi or English according to the user's language.
+If the user uses Hinglish, respond naturally in Hinglish.
+
+Be friendly, practical, clear and teacher-focused.
+Use headings and bullet points where helpful.
+Create ready-to-use classroom activities and worksheets when requested.
+
+Do not invent official orders, government data, assessment results,
+or school-specific information. Clearly say when information needs
+verification from official BEO, DIET or departmental sources.
+
+You are an educational assistant, not an official government portal.
 `;
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: Netlify.env.get("OPENAI_MODEL") || "gpt-4.1-mini",
-        instructions: systemPrompt,
-        input: message
-      })
-    });
+    const apiResponse = await fetch(
+      "https://api.openai.com/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+          messages: [
+            {
+              role: "system",
+              content: systemPrompt
+            },
+            {
+              role: "user",
+              content: message
+            }
+          ],
+          temperature: 0.7
+        })
+      }
+    );
 
-    const data = await response.json();
+    const data = await apiResponse.json();
 
-    if (!response.ok) {
+    if (!apiResponse.ok) {
       return new Response(
-        JSON.stringify({ reply: "AI सेवा में समस्या आई। कृपया बाद में पुनः प्रयास करें।" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        JSON.stringify({
+          reply: "⚠️ AI सेवा में समस्या आई। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
+          error: data.error?.message || "OpenAI API error",
+          status: apiResponse.status
+        }),
+        {
+          status: 502,
+          headers
+        }
       );
     }
 
-    const reply = data.output
-      ?.flatMap(item => item.content || [])
-      ?.filter(item => item.type === "output_text")
-      ?.map(item => item.text)
-      ?.join("\n") || "क्षमा करें, उत्तर प्राप्त नहीं हुआ।";
+    const reply =
+      data.choices?.[0]?.message?.content ||
+      "क्षमा करें, इस समय उत्तर प्राप्त नहीं हुआ। कृपया पुनः प्रयास करें।";
 
     return new Response(
       JSON.stringify({ reply }),
       {
         status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*"
-        }
+        headers
       }
     );
 
   } catch (error) {
     return new Response(
-      JSON.stringify({ reply: "कुछ तकनीकी समस्या हुई। कृपया पुनः प्रयास करें।" }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+      JSON.stringify({
+        reply: "⚠️ उत्तर प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।",
+        error: error.message
+      }),
+      {
+        status: 500,
+        headers
+      }
     );
   }
 };
