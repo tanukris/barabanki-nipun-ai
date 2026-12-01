@@ -1,9 +1,1 @@
-{
-  "name": "barabanki-nipun-ai",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=18"
-  }
-}
+{"name":"masauli-nipun-ai","version":"2.0.0","private":true,"description":"Bilingual NIPUN academic assistant and inbuilt Masauli school directory","scripts":{"dev":"netlify dev"}}
