@@ -1,3 +1,4 @@
+
 export default async (req) => {
   const headers = {
     "Content-Type": "application/json",
@@ -7,10 +8,7 @@ export default async (req) => {
   };
 
   if (req.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers
-    });
+    return new Response(null, { status: 204, headers });
   }
 
   if (req.method !== "POST") {
@@ -31,12 +29,12 @@ export default async (req) => {
       );
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return new Response(
         JSON.stringify({
-          reply: "⚠️ OpenAI API Key Netlify Environment Variables में सेट नहीं है।"
+          reply: "Gemini API Key Netlify में configured नहीं है।"
         }),
         { status: 500, headers }
       );
@@ -45,7 +43,8 @@ export default async (req) => {
     const systemPrompt = `
 You are MASAULI NIPUN AI ASSISTANT.
 
-You assist teachers of Masauli Block, Barabanki, Uttar Pradesh, India.
+You assist teachers of Masauli Block, Barabanki,
+Uttar Pradesh, India.
 
 Your areas of support:
 - NIPUN Bharat Mission and foundational learning
@@ -76,26 +75,25 @@ You are an educational assistant, not an official government portal.
 `;
 
     const apiResponse = await fetch(
-      "https://api.openai.com/v1/chat/completions",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
       {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-          messages: [
-            {
-              role: "system",
-              content: systemPrompt
-            },
-            {
-              role: "user",
-              content: message
-            }
-          ],
-          temperature: 0.7
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents: [{
+            role: "user",
+            parts: [{ text: message }]
+          }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048
+          }
         })
       }
     );
@@ -103,41 +101,35 @@ You are an educational assistant, not an official government portal.
     const data = await apiResponse.json();
 
     if (!apiResponse.ok) {
+      console.error("Gemini API error:", apiResponse.status, data);
       return new Response(
         JSON.stringify({
           reply: "⚠️ AI सेवा में समस्या आई। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
-          error: data.error?.message || "OpenAI API error",
           status: apiResponse.status
         }),
-        {
-          status: 502,
-          headers
-        }
+        { status: 502, headers }
       );
     }
 
     const reply =
-      data.choices?.[0]?.message?.content ||
+      data.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || "")
+        .join("") ||
       "क्षमा करें, इस समय उत्तर प्राप्त नहीं हुआ। कृपया पुनः प्रयास करें।";
 
     return new Response(
       JSON.stringify({ reply }),
-      {
-        status: 200,
-        headers
-      }
+      { status: 200, headers }
     );
 
   } catch (error) {
+    console.error("MASAULI NIPUN AI error:", error);
+
     return new Response(
       JSON.stringify({
-        reply: "⚠️ उत्तर प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।",
-        error: error.message
+        reply: "⚠️ उत्तर प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।"
       }),
-      {
-        status: 500,
-        headers
-      }
+      { status: 500, headers }
     );
   }
 };
