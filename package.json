@@ -1,1 +1,10 @@
-{"name":"masauli-nipun-ai","version":"2.0.0","private":true,"description":"Bilingual NIPUN academic assistant and inbuilt Masauli school directory","scripts":{"dev":"netlify dev"}}
+{
+  "name": "masauli-nipun-ai",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bilingual NIPUN academic assistant and inbuilt Masauli school directory",
+  "scripts": {
+    "dev": "netlify dev"
+  }
+}
