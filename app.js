@@ -150,7 +150,7 @@ input.addEventListener('input', () => {
   let schools = [];
 
   try {
-    const res = await fetch('/schools.json');
+    const res = await fetch('./schools.json');
 
     if (!res.ok) {
       throw Error('Database file unavailable');
