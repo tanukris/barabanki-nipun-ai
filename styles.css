@@ -43,3 +43,49 @@
   color: #ffffff;
   text-shadow: 2px 3px 4px #000000a8;
 }
+/* PREMIUM 3D UMESH VERMA BRANDING */
+
+.creator-footer {
+  text-align: center;
+  padding: 32px 16px;
+  margin-top: 28px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #102d46, #087c78, #102d46);
+  border: 2px solid #d5b66a;
+  box-shadow: 0 12px 25px #09203380,
+              inset 0 2px 5px #ffffff55;
+}
+
+.creator-name {
+  font-size: clamp(28px, 6vw, 42px);
+  font-weight: 1000;
+  letter-spacing: 2px;
+  color: #ffe39a;
+  text-shadow: 2px 3px 0 #91601e,
+               4px 6px 0 #704512,
+               0 9px 14px #00000099;
+}
+
+.creator-role {
+  font-size: clamp(20px, 4vw, 27px);
+  font-weight: 1000;
+  color: #64f0dc;
+  text-shadow: 2px 3px 0 #075653,
+               0 5px 10px #00000080;
+  margin-top: 8px;
+}
+
+.creator-location {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  margin-top: 10px;
+  text-shadow: 2px 3px 4px #000000a8;
+}
+
+.creator-credit {
+  color: #ffe39a;
+  font-weight: 800;
+  margin-top: 16px;
+  letter-spacing: 1px;
+  }
