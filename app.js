@@ -6,7 +6,7 @@ const input = $('#input');
 let lang = 'both';
 
 // Google Apps Script Web App URL
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNbmKhuKds4NjDpzL3Q7gh5JfPwKHaJW3vlrwt8n1wqEqN5x61cxh0Lm-4gXFSrbreEg/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby66gPtt9Hb0TTXYS0QumYoaQcSwsDJ1sf8-SDe-RsO4bLwAbkeUEcuWRmyvYPUPCoIkA/exec';
 
 function add(t, who = 'bot') {
   const d = document.createElement('div');
