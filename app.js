@@ -17,6 +17,104 @@ function add(t, who = 'bot') {
   return d;
 }
 
+// Local Academic Response System
+function getLocalAcademicReply(message) {
+  const q = String(message).toLowerCase();
+
+  // Class 1 Practice
+  if (/class 1|कक्षा 1/.test(q)) {
+    return `📘 CLASS 1 PRACTICE
+
+हिंदी:
+1. अ से अनार लिखिए।
+2. अपना नाम लिखिए।
+3. दो अक्षर वाले पाँच शब्द पढ़िए।
+
+गणित:
+1. 1 से 20 तक गिनती लिखिए।
+2. 5 + 3 = ?
+3. 9 - 4 = ?
+
+गतिविधि:
+कंकड़ या बीजों से 1 से 10 तक संख्या पहचान कराइए।`;
+  }
+
+  // Class 2 Practice
+  if (/class 2|कक्षा 2/.test(q)) {
+    return `📗 CLASS 2 PRACTICE
+
+हिंदी:
+1. पाँच फलों के नाम लिखिए।
+2. दो वाक्य पढ़कर सुनाइए।
+3. चित्र देखकर तीन वाक्य बनाइए।
+
+गणित:
+1. 25 + 14 = ?
+2. 48 - 23 = ?
+3. 5 का पहाड़ा लिखिए।
+
+गतिविधि:
+स्थानीय वस्तुओं से जोड़ और घटाव का अभ्यास कराइए।`;
+  }
+
+  // Remedial Teaching
+  if (/remedial|उपचारात्मक|पीछे चल/.test(q)) {
+    return `🌱 REMEDIAL TEACHING PLAN
+
+1. बच्चों के सीखने के स्तर की पहचान करें।
+2. कठिनाई के अनुसार छोटे समूह बनाएँ।
+3. प्रतिदिन 15–20 मिनट अभ्यास कराएँ।
+4. TLM और स्थानीय सामग्री का उपयोग करें।
+5. मौखिक एवं लिखित अभ्यास कराएँ।
+6. नियमित पुनर्मूल्यांकन करें।
+
+लक्ष्य: प्रत्येक बच्चे को उसकी आवश्यकता के अनुसार सहयोग देना।`;
+  }
+
+  // School Readiness
+  if (/school readiness|विद्यालय तैयारी|चेकलिस्ट/.test(q)) {
+    return `🏫 SCHOOL READINESS CHECKLIST
+
+□ कक्षा में शिक्षण सामग्री उपलब्ध है।
+□ बच्चों की उपस्थिति नियमित है।
+□ भाषा एवं गणित गतिविधियाँ होती हैं।
+□ बच्चों को अभ्यास का अवसर मिलता है।
+□ TLM का उपयोग किया जाता है।
+□ बच्चों की प्रगति का रिकॉर्ड रखा जाता है।
+□ अभिभावकों से संवाद किया जाता है।
+
+विद्यालय की वास्तविक स्थिति के अनुसार चेकलिस्ट भरें।`;
+  }
+
+  // WhatsApp Message
+  if (/whatsapp|व्हाट्सएप|संदेश तैयार/.test(q)) {
+    return `🌸📚 *आदरणीय शिक्षक साथियों!* 📚🌸
+
+निपुण लक्ष्य प्राप्ति हेतु नियमित कक्षा शिक्षण, अभ्यास एवं उपचारात्मक शिक्षण सुनिश्चित करें।
+
+🌷 प्रत्येक बच्चे की सीखने की प्रगति पर ध्यान दें।
+
+*सादर*
+*ARP MATHS | MASAULI, BARABANKI*`;
+  }
+
+  // NIPUN Preparation
+  if (/nipun|निपुण/.test(q)) {
+    return `🎯 NIPUN PREPARATION PLAN
+
+1. बच्चों के वर्तमान सीखने के स्तर की पहचान करें।
+2. भाषा एवं गणित के नियमित अभ्यास कराएँ।
+3. गतिविधि आधारित शिक्षण अपनाएँ।
+4. TLM और वर्कशीट का उपयोग करें।
+5. कमजोर बच्चों के लिए अतिरिक्त सहयोग दें।
+6. नियमित रूप से प्रगति की समीक्षा करें।
+
+कक्षा एवं निर्धारित निपुण लक्ष्यों के अनुसार अभ्यास कराएँ।`;
+  }
+
+  return null;
+}
+
 // Gemini connection through JSONP
 function askGeminiJSONP(message) {
   return new Promise((resolve, reject) => {
@@ -79,7 +177,12 @@ async function ask(t) {
         : 'कृपया हिंदी और English दोनों में उत्तर दें।';
 
     const message = t + '\n\n' + languageInstruction;
+const localReply = getLocalAcademicReply(t);
 
+if (localReply) {
+  p.textContent = localReply;
+  return;
+}
     const x = await askGeminiJSONP(message);
 
     if (!x || x.error) {
