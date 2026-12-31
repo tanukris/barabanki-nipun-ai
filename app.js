@@ -21,41 +21,45 @@ function add(t, who = 'bot') {
 let rosterPromise;
 async function getRosterReply(message) {
   try {
-    rosterPromise ||= fetch('./roster.json').then(res => {
+    rosterPromise ||= fetch('./roster.csv').then(async res => {
       if (!res.ok) throw new Error('Roster unavailable');
-      return res.json();
+      const raw = await res.text();
+      const lines = raw.trim().split(/\\r?\\n/).slice(1);
+      return lines.map(line => {
+        const [visitDate, team, schoolName, udise, member1, member2] = line.split('|');
+        return { visitDate, teamNo: Number(team), schoolName, udise, teamMembers: [member1, member2] };
+      });
     });
-    const roster = await rosterPromise;
+    const schools = await rosterPromise;
     const q = String(message).toLowerCase();
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
-    const udiseMatch = q.match(/\b0?\d{10,11}\b/);
+    const teamMatch = q.match(/(?:team|टीम)\\s*(?:no\\.?\\s*)?(\\d{2,3})/i);
+    const udiseMatch = q.match(/\\b0?\\d{10,11}\\b/);
     const dateMatch = q.match(/(?:2027[-/]01[-/](22|27)|(22|27)[-/](?:01|jan|january)[-/]?2027)/i);
+    const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी/i.test(q);
+    if (!rosterIntent) return null;
     let matches = [];
-    if (udiseMatch) matches = roster.schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
-    else if (teamMatch) matches = roster.schools.filter(s => s.teamNo === Number(teamMatch[1]));
+    if (udiseMatch) matches = schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
+    else if (teamMatch) matches = schools.filter(s => s.teamNo === Number(teamMatch[1]));
     else {
-      const words = q.split(/[^a-z0-9]+/).filter(w => w.length > 2);
-      matches = roster.schools.filter(s => {
-        const name = normalize(s.schoolName);
-        return words.some(w => name.includes(normalize(w))) &&
-          /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी/i.test(q);
-      });
+      const tokens = q.split(/[^a-z0-9]+/).filter(w => w.length > 2);
+      matches = schools.filter(s => tokens.some(w => normalize(s.schoolName).includes(normalize(w))));
       if (!matches.length && dateMatch) {
         const day = dateMatch[1] || dateMatch[2];
-        matches = roster.schools.filter(s => s.visitDate.endsWith('-' + day));
+        matches = schools.filter(s => s.visitDate.endsWith('-' + day));
       }
     }
-    if (!matches.length) return null;
+    if (!matches.length) return 'इस नाम/UDISE/Team Number के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
     const lines = matches.slice(0, 25).map(s =>
       '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
       ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
     );
-    const more = matches.length > 25 ? '\nShowing first 25 of ' + matches.length + ' matching school records.' : '';
-    return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n' +
-      lines.join('\n') + more +
-      '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+    const more = matches.length > 25 ? '\\nShowing first 25 of ' + matches.length + ' matching school records.' : '';
+    return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\\n' +
+      lines.join('\\n') + more +
+      '\\n\\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
   } catch (e) {
+    console.error('Roster lookup failed:', e);
     return null;
   }
 }
