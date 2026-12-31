@@ -53,12 +53,12 @@ async function getRosterReply(message) {
       const stopWords = new Set([
         'roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise',
         'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
-        'में','का','की','के','को','से','पर','और','है','हैं','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','विद्यालय','स्कूल','टीम','निपुण'
+        'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','है','हैं','विद्यालय','स्कूल','टीम','निपुण'
       ]);
-      const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/).filter(w => w.length > 2 && !stopWords.has(w));
+      const tokens = q.split(/[^a-z0-9\\u0900-\\u097f]+/)
+        .filter(w => w.length > 2 && !stopWords.has(w) && normalize(w).length > 0);
       if (tokens.length) {
-        // Require every meaningful query token to match the school name.
-        // This prevents a common fragment such as "pur" from returning unrelated schools.
+        // Match meaningful school-name terms only; ignore Hindi/English question words.
         matches = matches.filter(s => {
           const school = normalize(s.schoolName);
           return tokens.every(w => school.includes(normalize(w)));
