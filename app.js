@@ -24,7 +24,7 @@ async function getRosterReply(message) {
     rosterPromise ||= fetch('./roster.csv').then(async res => {
       if (!res.ok) throw new Error('Roster unavailable');
       const raw = await res.text();
-      const lines = raw.trim().split(/\\r?\\n/).slice(1);
+      const lines = raw.trim().split(/\r?\n/).slice(1);
       return lines.map(line => {
         const [visitDate, team, schoolName, udise, member1, member2] = line.split('|');
         return { visitDate, teamNo: Number(team), schoolName, udise, teamMembers: [member1, member2] };
@@ -33,8 +33,8 @@ async function getRosterReply(message) {
     const schools = await rosterPromise;
     const q = String(message).toLowerCase();
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const teamMatch = q.match(/(?:team|टीम)\\s*(?:no\\.?\\s*)?(\\d{2,3})/i);
-    const udiseMatch = q.match(/\\b0?\\d{10,11}\\b/);
+    const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
+    const udiseMatch = q.match(/\b0?\d{10,11}\b/);
     const dateMatch = q.match(/(?:2027[-/]01[-/](22|27)|(22|27)[-/](?:01|jan|january)[-/]?2027)/i);
     const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी/i.test(q);
     if (!rosterIntent) return null;
@@ -54,10 +54,10 @@ async function getRosterReply(message) {
       '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
       ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
     );
-    const more = matches.length > 25 ? '\\nShowing first 25 of ' + matches.length + ' matching school records.' : '';
-    return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\\n' +
-      lines.join('\\n') + more +
-      '\\n\\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+    const more = matches.length > 25 ? '\nShowing first 25 of ' + matches.length + ' matching school records.' : '';
+    return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n' +
+      lines.join('\n') + more +
+      '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
   } catch (e) {
     console.error('Roster lookup failed:', e);
     return null;
