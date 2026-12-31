@@ -17,6 +17,49 @@ function add(t, who = 'bot') {
   return d;
 }
 
+// January 2027 NIPUN assessment roster (public fields only; no phone numbers)
+let rosterPromise;
+async function getRosterReply(message) {
+  try {
+    rosterPromise ||= fetch('./roster.json').then(res => {
+      if (!res.ok) throw new Error('Roster unavailable');
+      return res.json();
+    });
+    const roster = await rosterPromise;
+    const q = String(message).toLowerCase();
+    const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
+    const udiseMatch = q.match(/\b0?\d{10,11}\b/);
+    const dateMatch = q.match(/(?:2027[-/]01[-/](22|27)|(22|27)[-/](?:01|jan|january)[-/]?2027)/i);
+    let matches = [];
+    if (udiseMatch) matches = roster.schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
+    else if (teamMatch) matches = roster.schools.filter(s => s.teamNo === Number(teamMatch[1]));
+    else {
+      const words = q.split(/[^a-z0-9]+/).filter(w => w.length > 2);
+      matches = roster.schools.filter(s => {
+        const name = normalize(s.schoolName);
+        return words.some(w => name.includes(normalize(w))) &&
+          /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी/i.test(q);
+      });
+      if (!matches.length && dateMatch) {
+        const day = dateMatch[1] || dateMatch[2];
+        matches = roster.schools.filter(s => s.visitDate.endsWith('-' + day));
+      }
+    }
+    if (!matches.length) return null;
+    const lines = matches.slice(0, 25).map(s =>
+      '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
+      ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
+    );
+    const more = matches.length > 25 ? '\nShowing first 25 of ' + matches.length + ' matching school records.' : '';
+    return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n' +
+      lines.join('\n') + more +
+      '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+  } catch (e) {
+    return null;
+  }
+}
+
 // Local Academic Response System
 function getLocalAcademicReply(message) {
   const q = String(message).toLowerCase();
@@ -261,6 +304,11 @@ async function ask(t) {
         : 'कृपया हिंदी और English दोनों में उत्तर दें।';
 
     const message = t + '\n\n' + languageInstruction;
+const rosterReply = await getRosterReply(t);
+if (rosterReply) {
+  p.textContent = rosterReply;
+  return;
+}
 const localReply = getLocalAcademicReply(t);
 
 if (localReply) {
