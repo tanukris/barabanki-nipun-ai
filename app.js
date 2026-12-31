@@ -64,29 +64,28 @@ async function getRosterReply(message) {
       const day = dateMatch[1] || dateMatch[2];
       matches = matches.filter(s => s.visitDate.endsWith('-' + day));
     }
+    if (teamMatch) {
+      matches = matches.filter(s => s.teamNo === Number(teamMatch[1]));
+    }
     if (udiseMatch) {
       const code = udiseMatch[0].padStart(11, '0');
       matches = matches.filter(s => s.udise === code);
-    } else if (teamMatch) {
-      matches = matches.filter(s => s.teamNo === Number(teamMatch[1]));
-    } else if (!dateMatch) {
-      const stopWords = new Set([
-        'roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise',
-        'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
-        'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye','batao',
-        'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','है','हैं','विद्यालय','स्कूल','टीम','निपुण'
-      ]);
-      const tokens = q.split(/[^a-z0-9\\u0900-\\u097f]+/)
-        .filter(w => w.length > 2 && !stopWords.has(w) && normalize(w).length > 0);
-      if (tokens.length) {
-        // Match meaningful school-name terms only; ignore Hindi/English question words.
-        matches = matches.filter(s => {
-          const school = normalize(s.schoolName);
-          return tokens.every(w => school.includes(normalize(w)));
-        });
-      } else {
-        return 'कृपया विद्यालय का नाम, UDISE, Team Number या visit date (जैसे 22 January 2027) लिखें।';
-      }
+    }
+
+    // Also honor school-name terms when a date/team/UDISE is included in the same question.
+    const stopWords = new Set([
+      'roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise',
+      'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
+      'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye',
+      'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','स्कूल','टीम','निपुण'
+    ]);
+    const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/)
+      .filter(w => w.length > 2 && !stopWords.has(w) && normalize(w).length > 0 && !/^\\d+$/.test(w));
+    if (tokens.length && !teamMatch && !udiseMatch) {
+      matches = matches.filter(s => {
+        const school = normalize(s.schoolName);
+        return tokens.every(w => school.includes(normalize(w)));
+      });
     }
     if (!matches.length) return 'इस नाम/UDISE/Team Number/तारीख के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
     const lines = matches.slice(0, 25).map(s =>
