@@ -5,8 +5,8 @@ const input = $('#input');
 
 let lang = 'both';
 
-// Google Apps Script Web App URL
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby66gPtt9Hb0TTXYS0QumYoaQcSwsDJ1sf8-SDe-RsO4bLwAbkeUEcuWRmyvYPUPCoIkA/exec';
+// Netlify Functions endpoint
+const CHAT_ENDPOINT = '/.netlify/functions/chat';
 
 function add(t, who = 'bot') {
   const d = document.createElement('div');
@@ -229,48 +229,18 @@ function getLocalAcademicReply(message) {
   return null;
 }
 
-// Gemini connection through JSONP
-function askGeminiJSONP(message) {
-  return new Promise((resolve, reject) => {
-    const callbackName =
-      'nipunCallback_' + Date.now() + '_' +
-      Math.floor(Math.random() * 100000);
-
-    const script = document.createElement('script');
-    let finished = false;
-
-    const cleanup = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      script.remove();
-      delete window[callbackName];
-    };
-
-    window[callbackName] = data => {
-      cleanup();
-      resolve(data);
-    };
-
-    script.onerror = () => {
-      cleanup();
-      reject(new Error('Google Apps Script connection failed.'));
-    };
-
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error('उत्तर आने में अधिक समय लग रहा है। कृपया पुनः प्रयास करें।'));
-    }, 90000);
-
-    const params = new URLSearchParams({
-      callback: callbackName,
-      message: message
-    });
-
-    script.src = GOOGLE_SCRIPT_URL + '?' + params.toString();
-    script.async = true;
-    document.head.appendChild(script);
+// Gemini connection through the Netlify serverless function
+async function askGemini(message) {
+  const response = await fetch(CHAT_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message })
   });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.reply || 'AI सेवा से उत्तर प्राप्त नहीं हुआ।');
+  }
+  return data;
 }
 
 // Main AI Chat
@@ -297,7 +267,7 @@ if (localReply) {
   p.textContent = localReply;
   return;
 }
-    const x = await askGeminiJSONP(message);
+    const x = await askGemini(message);
 
     if (!x || x.error) {
       throw new Error(x && x.error ? x.error : 'Invalid server response');
