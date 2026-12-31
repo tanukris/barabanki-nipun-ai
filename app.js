@@ -50,13 +50,13 @@ async function getRosterReply(message) {
         ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
       );
       const section = (heading, rows, limit = 25) =>
-        heading + '\\n' + (rows.length ? formatRows(rows).slice(0, limit).join('\\n') : 'कोई रिकॉर्ड नहीं मिला।') +
-        (rows.length > limit ? '\\nऔर ' + (rows.length - limit) + ' रिकॉर्ड हैं।' : '');
-      return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\\n\\n' +
-        section('1. Team ' + teamMatch[1] + ' — सभी स्कूल', teamRows) + '\\n\\n' +
-        section('2. UDISE ' + udiseMatch[0] + ' — स्कूल/टीम', udiseRows) + '\\n\\n' +
+        heading + '\n' + (rows.length ? formatRows(rows).slice(0, limit).join('\n') : 'कोई रिकॉर्ड नहीं मिला।') +
+        (rows.length > limit ? '\nऔर ' + (rows.length - limit) + ' रिकॉर्ड हैं।' : '');
+      return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n\n' +
+        section('1. Team ' + teamMatch[1] + ' — सभी स्कूल', teamRows) + '\n\n' +
+        section('2. UDISE ' + udiseMatch[0] + ' — स्कूल/टीम', udiseRows) + '\n\n' +
         section('3. ' + day + ' January 2027 — assessment schools', dateRows) +
-        '\\n\\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+        '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
     }
 
     let matches = schools;
