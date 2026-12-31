@@ -53,7 +53,7 @@ async function getRosterReply(message) {
       const stopWords = new Set([
         'roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise',
         'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
-        'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye',
+        'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye','batao',
         'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','है','हैं','विद्यालय','स्कूल','टीम','निपुण'
       ]);
       const tokens = q.split(/[^a-z0-9\\u0900-\\u097f]+/)
