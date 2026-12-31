@@ -50,10 +50,19 @@ async function getRosterReply(message) {
     } else if (teamMatch) {
       matches = matches.filter(s => s.teamNo === Number(teamMatch[1]));
     } else if (!dateMatch) {
-      const stopWords = new Set(['roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise','the','for','of','at','on','में','का','की','के','विद्यालय','स्कूल','टीम','निपुण']);
-      const tokens = q.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !stopWords.has(w));
+      const stopWords = new Set([
+        'roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise',
+        'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
+        'में','का','की','के','को','से','पर','और','है','हैं','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','विद्यालय','स्कूल','टीम','निपुण'
+      ]);
+      const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/).filter(w => w.length > 2 && !stopWords.has(w));
       if (tokens.length) {
-        matches = matches.filter(s => tokens.some(w => normalize(s.schoolName).includes(normalize(w))));
+        // Require every meaningful query token to match the school name.
+        // This prevents a common fragment such as "pur" from returning unrelated schools.
+        matches = matches.filter(s => {
+          const school = normalize(s.schoolName);
+          return tokens.every(w => school.includes(normalize(w)));
+        });
       } else {
         return 'कृपया विद्यालय का नाम, UDISE, Team Number या visit date (जैसे 22 January 2027) लिखें।';
       }
