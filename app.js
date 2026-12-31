@@ -81,7 +81,7 @@ async function getRosterReply(message) {
     ]);
     const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/)
       .filter(w => w.length > 2 && !stopWords.has(w) && normalize(w).length > 0 && !/^\\d+$/.test(w));
-    if (tokens.length && !teamMatch && !udiseMatch) {
+    if (tokens.length) {
       matches = matches.filter(s => {
         const school = normalize(s.schoolName);
         return tokens.every(w => school.includes(normalize(w)));
