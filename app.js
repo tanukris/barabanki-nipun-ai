@@ -35,21 +35,30 @@ async function getRosterReply(message) {
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
     const udiseMatch = q.match(/\b0?\d{10,11}\b/);
-    const dateMatch = q.match(/(?:2027[-/]01[-/](22|27)|(22|27)[-/](?:01|jan|january)[-/]?2027)/i);
-    const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी/i.test(q);
+    const dateMatch = q.match(/(?:2027[-/ ]01[-/ ](22|27)|(22|27)[-/ ](?:01|jan(?:uary)?)[-/ ]?2027)/i);
+    const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
     if (!rosterIntent) return null;
-    let matches = [];
-    if (udiseMatch) matches = schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
-    else if (teamMatch) matches = schools.filter(s => s.teamNo === Number(teamMatch[1]));
-    else {
-      const tokens = q.split(/[^a-z0-9]+/).filter(w => w.length > 2);
-      matches = schools.filter(s => tokens.some(w => normalize(s.schoolName).includes(normalize(w))));
-      if (!matches.length && dateMatch) {
-        const day = dateMatch[1] || dateMatch[2];
-        matches = schools.filter(s => s.visitDate.endsWith('-' + day));
+
+    let matches = schools;
+    if (dateMatch) {
+      const day = dateMatch[1] || dateMatch[2];
+      matches = matches.filter(s => s.visitDate.endsWith('-' + day));
+    }
+    if (udiseMatch) {
+      const code = udiseMatch[0].padStart(11, '0');
+      matches = matches.filter(s => s.udise === code);
+    } else if (teamMatch) {
+      matches = matches.filter(s => s.teamNo === Number(teamMatch[1]));
+    } else if (!dateMatch) {
+      const stopWords = new Set(['roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise','the','for','of','at','on','में','का','की','के','विद्यालय','स्कूल','टीम','निपुण']);
+      const tokens = q.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !stopWords.has(w));
+      if (tokens.length) {
+        matches = matches.filter(s => tokens.some(w => normalize(s.schoolName).includes(normalize(w))));
+      } else {
+        return 'कृपया विद्यालय का नाम, UDISE, Team Number या visit date (जैसे 22 January 2027) लिखें।';
       }
     }
-    if (!matches.length) return 'इस नाम/UDISE/Team Number के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
+    if (!matches.length) return 'इस नाम/UDISE/Team Number/तारीख के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
     const lines = matches.slice(0, 25).map(s =>
       '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
       ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
