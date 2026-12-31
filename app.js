@@ -5,8 +5,8 @@ const input = $('#input');
 
 let lang = 'both';
 
-// Google Apps Script Web App URL
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby66gPtt9Hb0TTXYS0QumYoaQcSwsDJ1sf8-SDe-RsO4bLwAbkeUEcuWRmyvYPUPCoIkA/exec';
+// Netlify Functions endpoint
+const CHAT_ENDPOINT = '/.netlify/functions/chat';
 
 function add(t, who = 'bot') {
   const d = document.createElement('div');
@@ -15,6 +15,91 @@ function add(t, who = 'bot') {
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
   return d;
+}
+
+// January 2027 NIPUN assessment roster (public fields only; no phone numbers)
+let rosterPromise;
+async function getRosterReply(message) {
+  try {
+    rosterPromise ||= fetch('./roster.csv').then(async res => {
+      if (!res.ok) throw new Error('Roster unavailable');
+      const raw = await res.text();
+      const lines = raw.trim().split(/\r?\n/).slice(1);
+      return lines.map(line => {
+        const [visitDate, team, schoolName, udise, member1, member2] = line.split('|');
+        return { visitDate, teamNo: Number(team), schoolName, udise, teamMembers: [member1, member2] };
+      });
+    });
+    const schools = await rosterPromise;
+    const q = String(message).toLowerCase();
+    const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
+    const udiseMatch = q.match(/\b0?\d{10,11}\b/);
+    const dateMatch = q.match(/(?:2027[-/ ]01[-/ ](22|27)|(22|27)[-/ ](?:01|jan(?:uary)?)[-/ ]?2027)/i);
+    const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
+    if (!rosterIntent) return null;
+
+    // If a user asks multiple roster questions in one message, answer each independently.
+    if (teamMatch && udiseMatch && dateMatch) {
+      const day = dateMatch[1] || dateMatch[2];
+      const teamRows = schools.filter(s => s.teamNo === Number(teamMatch[1]));
+      const udiseRows = schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
+      const dateRows = schools.filter(s => s.visitDate.endsWith('-' + day));
+      const formatRows = rows => rows.map(s =>
+        '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
+        ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
+      );
+      const section = (heading, rows, limit = 25) =>
+        heading + '\n' + (rows.length ? formatRows(rows).slice(0, limit).join('\n') : 'कोई रिकॉर्ड नहीं मिला।') +
+        (rows.length > limit ? '\nऔर ' + (rows.length - limit) + ' रिकॉर्ड हैं।' : '');
+      return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n\n' +
+        section('1. Team ' + teamMatch[1] + ' — सभी स्कूल', teamRows) + '\n\n' +
+        section('2. UDISE ' + udiseMatch[0] + ' — स्कूल/टीम', udiseRows) + '\n\n' +
+        section('3. ' + day + ' January 2027 — assessment schools', dateRows) +
+        '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+    }
+
+    let matches = schools;
+    if (dateMatch) {
+      const day = dateMatch[1] || dateMatch[2];
+      matches = matches.filter(s => s.visitDate.endsWith('-' + day));
+    }
+    if (teamMatch) {
+      matches = matches.filter(s => s.teamNo === Number(teamMatch[1]));
+    }
+    if (udiseMatch) {
+      const code = udiseMatch[0].padStart(11, '0');
+      matches = matches.filter(s => s.udise === code);
+    }
+
+    // Also honor school-name terms when a date/team/UDISE is included in the same question.
+    const stopWords = new Set([
+      'roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise',
+      'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
+      'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye',
+      'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','स्कूल','टीम','निपुण'
+    ]);
+    const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/)
+      .filter(w => w.length > 2 && !stopWords.has(w) && normalize(w).length > 0 && !/^\\d+$/.test(w));
+    if (tokens.length) {
+      matches = matches.filter(s => {
+        const school = normalize(s.schoolName);
+        return tokens.every(w => school.includes(normalize(w)));
+      });
+    }
+    if (!matches.length) return 'इस नाम/UDISE/Team Number/तारीख के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
+    const lines = matches.slice(0, 25).map(s =>
+      '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
+      ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
+    );
+    const more = matches.length > 25 ? '\nShowing first 25 of ' + matches.length + ' matching school records.' : '';
+    return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n' +
+      lines.join('\n') + more +
+      '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+  } catch (e) {
+    console.error('Roster lookup failed:', e);
+    return null;
+  }
 }
 
 // Local Academic Response System
@@ -212,6 +297,13 @@ function getLocalAcademicReply(message) {
 *ARP MATHS | MASAULI, BARABANKI*`;
   }
 
+  // Specific NIPUN learning-outcome questions must go to Gemini,
+  // rather than being intercepted by the generic preparation-plan fallback.
+  if (/निपुण|nipun/.test(q) &&
+      /गणितीय दक्षता|गणितीय क्षमता|गणित की दक्षता|math(?:ematical)? competencies|numeracy outcomes|learning outcomes|अपेक्षित दक्षता|अपेक्षित गणित|कक्षा\s*[1-5]|class\s*[1-5]/i.test(q)) {
+    return null;
+  }
+
   // NIPUN Preparation
   if (/nipun|निपुण/.test(q)) {
     return `🎯 NIPUN PREPARATION PLAN
@@ -229,48 +321,18 @@ function getLocalAcademicReply(message) {
   return null;
 }
 
-// Gemini connection through JSONP
-function askGeminiJSONP(message) {
-  return new Promise((resolve, reject) => {
-    const callbackName =
-      'nipunCallback_' + Date.now() + '_' +
-      Math.floor(Math.random() * 100000);
-
-    const script = document.createElement('script');
-    let finished = false;
-
-    const cleanup = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      script.remove();
-      delete window[callbackName];
-    };
-
-    window[callbackName] = data => {
-      cleanup();
-      resolve(data);
-    };
-
-    script.onerror = () => {
-      cleanup();
-      reject(new Error('Google Apps Script connection failed.'));
-    };
-
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error('उत्तर आने में अधिक समय लग रहा है। कृपया पुनः प्रयास करें।'));
-    }, 90000);
-
-    const params = new URLSearchParams({
-      callback: callbackName,
-      message: message
-    });
-
-    script.src = GOOGLE_SCRIPT_URL + '?' + params.toString();
-    script.async = true;
-    document.head.appendChild(script);
+// Gemini connection through the Netlify serverless function
+async function askGemini(message) {
+  const response = await fetch(CHAT_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message })
   });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.reply || 'AI सेवा से उत्तर प्राप्त नहीं हुआ।');
+  }
+  return data;
 }
 
 // Main AI Chat
@@ -291,13 +353,18 @@ async function ask(t) {
         : 'कृपया हिंदी और English दोनों में उत्तर दें।';
 
     const message = t + '\n\n' + languageInstruction;
+const rosterReply = await getRosterReply(t);
+if (rosterReply) {
+  p.textContent = rosterReply;
+  return;
+}
 const localReply = getLocalAcademicReply(t);
 
 if (localReply) {
   p.textContent = localReply;
   return;
 }
-    const x = await askGeminiJSONP(message);
+    const x = await askGemini(message);
 
     if (!x || x.error) {
       throw new Error(x && x.error ? x.error : 'Invalid server response');
