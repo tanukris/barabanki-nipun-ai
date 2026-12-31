@@ -39,6 +39,26 @@ async function getRosterReply(message) {
     const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
     if (!rosterIntent) return null;
 
+    // If a user asks multiple roster questions in one message, answer each independently.
+    if (teamMatch && udiseMatch && dateMatch) {
+      const day = dateMatch[1] || dateMatch[2];
+      const teamRows = schools.filter(s => s.teamNo === Number(teamMatch[1]));
+      const udiseRows = schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
+      const dateRows = schools.filter(s => s.visitDate.endsWith('-' + day));
+      const formatRows = rows => rows.map(s =>
+        '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
+        ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
+      );
+      const section = (heading, rows, limit = 25) =>
+        heading + '\\n' + (rows.length ? formatRows(rows).slice(0, limit).join('\\n') : 'कोई रिकॉर्ड नहीं मिला।') +
+        (rows.length > limit ? '\\nऔर ' + (rows.length - limit) + ' रिकॉर्ड हैं।' : '');
+      return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\\n\\n' +
+        section('1. Team ' + teamMatch[1] + ' — सभी स्कूल', teamRows) + '\\n\\n' +
+        section('2. UDISE ' + udiseMatch[0] + ' — स्कूल/टीम', udiseRows) + '\\n\\n' +
+        section('3. ' + day + ' January 2027 — assessment schools', dateRows) +
+        '\\n\\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+    }
+
     let matches = schools;
     if (dateMatch) {
       const day = dateMatch[1] || dateMatch[2];
