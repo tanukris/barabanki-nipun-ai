@@ -297,6 +297,13 @@ function getLocalAcademicReply(message) {
 *ARP MATHS | MASAULI, BARABANKI*`;
   }
 
+  // Specific NIPUN learning-outcome questions must go to Gemini,
+  // rather than being intercepted by the generic preparation-plan fallback.
+  if (/निपुण|nipun/.test(q) &&
+      /गणितीय दक्षता|गणितीय क्षमता|गणित की दक्षता|math(?:ematical)? competencies|numeracy outcomes|learning outcomes|अपेक्षित दक्षता|अपेक्षित गणित|कक्षा\s*[1-5]|class\s*[1-5]/i.test(q)) {
+    return null;
+  }
+
   // NIPUN Preparation
   if (/nipun|निपुण/.test(q)) {
     return `🎯 NIPUN PREPARATION PLAN
