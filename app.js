@@ -35,8 +35,8 @@ async function getRosterReply(message) {
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
     const udiseMatch = q.match(/\b0?\d{10,11}\b/);
-    const dateMatch = q.match(/(?:2027[-/ ]01[-/ ](22|27)|(22|27)[-/ ](?:01|jan(?:uary)?)[-/ ]?2027)/i);
-    const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
+    const dateMatch = q.match(/(?:2027[-/ ]01[-/ ](22|27)|(22|27)[-/ ](?:01|jan(?:uary)?|जनवरी)[-/ ]?2027)/i);
+    const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|code|name|नाम|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
     if (!rosterIntent) return null;
 
     // If a user asks multiple roster questions in one message, answer each independently.
@@ -80,7 +80,7 @@ async function getRosterReply(message) {
       'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','विद्यालयों','स्कूल','स्कूलों','टीम','निपुण','सभी','सूची','सारी','समस्त'
     ]);
     const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/)
-      .filter(w => w.length > 2 && !stopWords.has(w) && normalize(w).length > 0 && !/^\d+$/.test(w));
+      .filter(w => (w.length > 2 || /^[12]$/.test(w)) && !stopWords.has(w) && normalize(w).length > 0 && !/^\d+$/.test(w) || /^[12]$/.test(w) && !stopWords.has(w));
     if (tokens.length) {
       matches = matches.filter(s => {
         const school = normalize(s.schoolName);
