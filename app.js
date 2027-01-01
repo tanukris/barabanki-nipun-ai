@@ -74,7 +74,7 @@ async function getRosterReply(message) {
 
     // Also honor school-name terms when a date/team/UDISE is included in the same question.
     const stopWords = new Set([
-      'roster','roaster','assessment','nipun','team','school','composite','primary','visit','date','january','jan','2027','udise','all','list',
+      'roster','roaster','assessment','nipun','team','teams','school','schools','composite','primary','visit','date','january','jan','2027','udise','all','list','पूरी','निर्धारित','सभी',
       'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
       'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye',
       'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','स्कूल','टीम','निपुण','सभी','सूची','सारी','समस्त'
