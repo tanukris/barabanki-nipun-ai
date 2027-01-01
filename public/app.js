@@ -346,7 +346,7 @@ async function askGemini(message) {
 }
 
 // Main AI Chat
-async function ask(t) {
+async function ask(t, options = {}) {
   if (!t.trim()) return;
 
   add(t, 'user');
@@ -363,7 +363,8 @@ async function ask(t) {
         : 'कृपया हिंदी और English दोनों में उत्तर दें।';
 
     const message = t + '\n\n' + languageInstruction;
-const rosterReply = await getRosterReply(t);
+// School Directory button requests must bypass roster matching.
+const rosterReply = options.source === 'school-directory' ? null : await getRosterReply(t);
 if (rosterReply) {
   p.textContent = rosterReply;
   return;
@@ -506,7 +507,8 @@ input.addEventListener('input', () => {
         const code = btn.dataset.code;
 
         ask(
-          `विद्यालय ${school} (UDISE ${code}) के बारे में उपलब्ध inbuilt database के आधार पर जानकारी दें।`
+          `विद्यालय ${school} (UDISE ${code}) के बारे में उपलब्ध inbuilt database के आधार पर जानकारी दें।`,
+          { source: 'school-directory' }
         );
       };
     });
