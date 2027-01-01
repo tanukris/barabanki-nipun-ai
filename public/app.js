@@ -443,6 +443,7 @@ input.addEventListener('input', () => {
   const search = $('#schoolSearch');
   const results = $('#schoolResults');
   let schools = [];
+  let activeFilter = 'all';
 
   try {
     const res = await fetch('./schools.json');
@@ -468,10 +469,11 @@ input.addEventListener('input', () => {
     let query = q.trim().toLowerCase();
 
     let found = schools.filter(s =>
-      !query ||
-      s.name.toLowerCase().includes(query) ||
-      s.udise.includes(query) ||
-      s.type.toLowerCase().includes(query)
+      (activeFilter === 'all' || s.type === activeFilter) &&
+      (!query ||
+        s.name.toLowerCase().includes(query) ||
+        s.udise.includes(query) ||
+        s.type.toLowerCase().includes(query))
     ).slice(0, 30);
 
     if (!found.length) {
@@ -528,5 +530,17 @@ input.addEventListener('input', () => {
 
   search.addEventListener('input', () => {
     render(search.value);
+  });
+
+  document.querySelectorAll('.school-filter').forEach(button => {
+    button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter || 'all';
+      document.querySelectorAll('.school-filter').forEach(tab => {
+        const selected = tab === button;
+        tab.classList.toggle('active', selected);
+        tab.setAttribute('aria-pressed', String(selected));
+      });
+      render(search.value);
+    });
   });
 })();
