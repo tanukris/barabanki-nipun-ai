@@ -1,0 +1,974 @@
+[
+  {
+    "serial": 20217,
+    "district": "BARABANKI",
+    "name": "AKBARPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461008202"
+  },
+  {
+    "serial": 20218,
+    "district": "BARABANKI",
+    "name": "AMBAUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006501"
+  },
+  {
+    "serial": 20219,
+    "district": "BARABANKI",
+    "name": "AMDAHA",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461007803"
+  },
+  {
+    "serial": 20220,
+    "district": "BARABANKI",
+    "name": "ANKHA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007501"
+  },
+  {
+    "serial": 20221,
+    "district": "BARABANKI",
+    "name": "BAGHAURA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006101"
+  },
+  {
+    "serial": 20222,
+    "district": "BARABANKI",
+    "name": "BAJHA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001901"
+  },
+  {
+    "serial": 20223,
+    "district": "BARABANKI",
+    "name": "BANSA 1",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000501"
+  },
+  {
+    "serial": 20224,
+    "district": "BARABANKI",
+    "name": "BANSA 2",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000502"
+  },
+  {
+    "serial": 20225,
+    "district": "BARABANKI",
+    "name": "BARDAGAON 1",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000901"
+  },
+  {
+    "serial": 20226,
+    "district": "BARABANKI",
+    "name": "BARDAGAON 2",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000902"
+  },
+  {
+    "serial": 20227,
+    "district": "BARABANKI",
+    "name": "BARGADHI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461009901"
+  },
+  {
+    "serial": 20228,
+    "district": "BARABANKI",
+    "name": "BARIYARPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006201"
+  },
+  {
+    "serial": 20229,
+    "district": "BARABANKI",
+    "name": "BEHTA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003501"
+  },
+  {
+    "serial": 20230,
+    "district": "BARABANKI",
+    "name": "BERI ALAMPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461006002"
+  },
+  {
+    "serial": 20231,
+    "district": "BARABANKI",
+    "name": "BHAGELA PURWA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010501"
+  },
+  {
+    "serial": 20232,
+    "district": "BARABANKI",
+    "name": "BHAYARA",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461006703"
+  },
+  {
+    "serial": 20233,
+    "district": "BARABANKI",
+    "name": "BHAYARA 2",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006801"
+  },
+  {
+    "serial": 20234,
+    "district": "BARABANKI",
+    "name": "BIRAULI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002001"
+  },
+  {
+    "serial": 20235,
+    "district": "BARABANKI",
+    "name": "CHAK",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010301"
+  },
+  {
+    "serial": 20236,
+    "district": "BARABANKI",
+    "name": "CHANDANPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001301"
+  },
+  {
+    "serial": 20237,
+    "district": "BARABANKI",
+    "name": "CHANDNA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006901"
+  },
+  {
+    "serial": 20238,
+    "district": "BARABANKI",
+    "name": "CHANDWARA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003101"
+  },
+  {
+    "serial": 20239,
+    "district": "BARABANKI",
+    "name": "CHILAUKI",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461005302"
+  },
+  {
+    "serial": 20240,
+    "district": "BARABANKI",
+    "name": "CHULAHA BANNI",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461007302"
+  },
+  {
+    "serial": 20241,
+    "district": "BARABANKI",
+    "name": "CHULAHA MAJRE GADAIPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007303"
+  },
+  {
+    "serial": 20242,
+    "district": "BARABANKI",
+    "name": "DADRA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004101"
+  },
+  {
+    "serial": 20243,
+    "district": "BARABANKI",
+    "name": "DAMAURA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004001"
+  },
+  {
+    "serial": 20244,
+    "district": "BARABANKI",
+    "name": "DAULATPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007002"
+  },
+  {
+    "serial": 20245,
+    "district": "BARABANKI",
+    "name": "DEVKALIYA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000201"
+  },
+  {
+    "serial": 20246,
+    "district": "BARABANKI",
+    "name": "DHANETHI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010601"
+  },
+  {
+    "serial": 20247,
+    "district": "BARABANKI",
+    "name": "DHARAULI",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461008502"
+  },
+  {
+    "serial": 20248,
+    "district": "BARABANKI",
+    "name": "DHARMPUR KATRA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461008001"
+  },
+  {
+    "serial": 20249,
+    "district": "BARABANKI",
+    "name": "GADAIPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007401"
+  },
+  {
+    "serial": 20250,
+    "district": "BARABANKI",
+    "name": "GADARIYANPURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010201"
+  },
+  {
+    "serial": 20251,
+    "district": "BARABANKI",
+    "name": "GANESHPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005801"
+  },
+  {
+    "serial": 20252,
+    "district": "BARABANKI",
+    "name": "GIRDHARI LAL PURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010801"
+  },
+  {
+    "serial": 20253,
+    "district": "BARABANKI",
+    "name": "GODARI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005501"
+  },
+  {
+    "serial": 20254,
+    "district": "BARABANKI",
+    "name": "GORDAGWARI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003601"
+  },
+  {
+    "serial": 20255,
+    "district": "BARABANKI",
+    "name": "GURELA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002801"
+  },
+  {
+    "serial": 20256,
+    "district": "BARABANKI",
+    "name": "GURELA KA PURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002802"
+  },
+  {
+    "serial": 20257,
+    "district": "BARABANKI",
+    "name": "HATEMPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461007502"
+  },
+  {
+    "serial": 20258,
+    "district": "BARABANKI",
+    "name": "ICHAULIYA",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461004402"
+  },
+  {
+    "serial": 20259,
+    "district": "BARABANKI",
+    "name": "INDHAULIYA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004901"
+  },
+  {
+    "serial": 20260,
+    "district": "BARABANKI",
+    "name": "JAKARIYA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002701"
+  },
+  {
+    "serial": 20261,
+    "district": "BARABANKI",
+    "name": "JALALPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461008103"
+  },
+  {
+    "serial": 20262,
+    "district": "BARABANKI",
+    "name": "JAMALPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010001"
+  },
+  {
+    "serial": 20263,
+    "district": "BARABANKI",
+    "name": "JAWARIPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002401"
+  },
+  {
+    "serial": 20264,
+    "district": "BARABANKI",
+    "name": "JIYA KA PURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461009601"
+  },
+  {
+    "serial": 20265,
+    "district": "BARABANKI",
+    "name": "JYORI",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461000602"
+  },
+  {
+    "serial": 20266,
+    "district": "BARABANKI",
+    "name": "KADERA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461009801"
+  },
+  {
+    "serial": 20267,
+    "district": "BARABANKI",
+    "name": "KANDHAIPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004701"
+  },
+  {
+    "serial": 20268,
+    "district": "BARABANKI",
+    "name": "KARAND",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001501"
+  },
+  {
+    "serial": 20269,
+    "district": "BARABANKI",
+    "name": "KARMULLAPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004201"
+  },
+  {
+    "serial": 20270,
+    "district": "BARABANKI",
+    "name": "KARPIYA",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461002302"
+  },
+  {
+    "serial": 20271,
+    "district": "BARABANKI",
+    "name": "KARPIYAPURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010101"
+  },
+  {
+    "serial": 20272,
+    "district": "BARABANKI",
+    "name": "KESARIPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004602"
+  },
+  {
+    "serial": 20273,
+    "district": "BARABANKI",
+    "name": "KHAPRAILA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006401"
+  },
+  {
+    "serial": 20274,
+    "district": "BARABANKI",
+    "name": "KORDVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007804"
+  },
+  {
+    "serial": 20275,
+    "district": "BARABANKI",
+    "name": "KUDI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461010901"
+  },
+  {
+    "serial": 20276,
+    "district": "BARABANKI",
+    "name": "KUREELPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004002"
+  },
+  {
+    "serial": 20277,
+    "district": "BARABANKI",
+    "name": "LAKSBAR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001801"
+  },
+  {
+    "serial": 20278,
+    "district": "BARABANKI",
+    "name": "LALA KA PURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006503"
+  },
+  {
+    "serial": 20279,
+    "district": "BARABANKI",
+    "name": "MADARPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001101"
+  },
+  {
+    "serial": 20280,
+    "district": "BARABANKI",
+    "name": "MANSA PURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007201"
+  },
+  {
+    "serial": 20281,
+    "district": "BARABANKI",
+    "name": "MASAULI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000101"
+  },
+  {
+    "serial": 20282,
+    "district": "BARABANKI",
+    "name": "MASTA NAGAR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461009701"
+  },
+  {
+    "serial": 20283,
+    "district": "BARABANKI",
+    "name": "MEDHIYA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007901"
+  },
+  {
+    "serial": 20284,
+    "district": "BARABANKI",
+    "name": "MEERAPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002601"
+  },
+  {
+    "serial": 20285,
+    "district": "BARABANKI",
+    "name": "MUBARAKPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461002102"
+  },
+  {
+    "serial": 20286,
+    "district": "BARABANKI",
+    "name": "MUHIDINPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005001"
+  },
+  {
+    "serial": 20287,
+    "district": "BARABANKI",
+    "name": "MUJAPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000301"
+  },
+  {
+    "serial": 20288,
+    "district": "BARABANKI",
+    "name": "MUSHKINAGAR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003201"
+  },
+  {
+    "serial": 20289,
+    "district": "BARABANKI",
+    "name": "NAINAMAU",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000801"
+  },
+  {
+    "serial": 20290,
+    "district": "BARABANKI",
+    "name": "NASEER NAGAR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001201"
+  },
+  {
+    "serial": 20291,
+    "district": "BARABANKI",
+    "name": "NASEERPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002901"
+  },
+  {
+    "serial": 20292,
+    "district": "BARABANKI",
+    "name": "NAUBASTA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000701"
+  },
+  {
+    "serial": 20293,
+    "district": "BARABANKI",
+    "name": "NAYAGAON",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461002201"
+  },
+  {
+    "serial": 20294,
+    "district": "BARABANKI",
+    "name": "NIYAMATPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461003402"
+  },
+  {
+    "serial": 20295,
+    "district": "BARABANKI",
+    "name": "NYOLA KARSANDA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001401"
+  },
+  {
+    "serial": 20296,
+    "district": "BARABANKI",
+    "name": "PALHARI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005401"
+  },
+  {
+    "serial": 20297,
+    "district": "BARABANKI",
+    "name": "PRATAPGANJ",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003701"
+  },
+  {
+    "serial": 20298,
+    "district": "BARABANKI",
+    "name": "PYAREPUR SARAIYA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004501"
+  },
+  {
+    "serial": 20299,
+    "district": "BARABANKI",
+    "name": "RAHRAMAU",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003301"
+  },
+  {
+    "serial": 20300,
+    "district": "BARABANKI",
+    "name": "RAIPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461003902"
+  },
+  {
+    "serial": 20301,
+    "district": "BARABANKI",
+    "name": "RAJAIPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461002502"
+  },
+  {
+    "serial": 20302,
+    "district": "BARABANKI",
+    "name": "RASAULI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004601"
+  },
+  {
+    "serial": 20303,
+    "district": "BARABANKI",
+    "name": "RASOOLPUR TULSIPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461006602"
+  },
+  {
+    "serial": 20304,
+    "district": "BARABANKI",
+    "name": "SADAMAU",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001601"
+  },
+  {
+    "serial": 20305,
+    "district": "BARABANKI",
+    "name": "SADRUDDINPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461007003"
+  },
+  {
+    "serial": 20306,
+    "district": "BARABANKI",
+    "name": "SAFDARGANJ",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461004804"
+  },
+  {
+    "serial": 20307,
+    "district": "BARABANKI",
+    "name": "SAIDABAD",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003001"
+  },
+  {
+    "serial": 20308,
+    "district": "BARABANKI",
+    "name": "SAIDABAD",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461003002"
+  },
+  {
+    "serial": 20309,
+    "district": "BARABANKI",
+    "name": "SAIPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461004301"
+  },
+  {
+    "serial": 20310,
+    "district": "BARABANKI",
+    "name": "SARAI KA STHAN",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005201"
+  },
+  {
+    "serial": 20311,
+    "district": "BARABANKI",
+    "name": "SATBISAWAN",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461008401"
+  },
+  {
+    "serial": 20312,
+    "district": "BARABANKI",
+    "name": "SEMRI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003801"
+  },
+  {
+    "serial": 20313,
+    "district": "BARABANKI",
+    "name": "SHAHPUR",
+    "area": "Rural",
+    "type": "Composite",
+    "block": "Masauli",
+    "udise": "9461005902"
+  },
+  {
+    "serial": 20314,
+    "district": "BARABANKI",
+    "name": "SHERPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001701"
+  },
+  {
+    "serial": 20315,
+    "district": "BARABANKI",
+    "name": "SIKANDARPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461003302"
+  },
+  {
+    "serial": 20316,
+    "district": "BARABANKI",
+    "name": "SISWARA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461001001"
+  },
+  {
+    "serial": 20317,
+    "district": "BARABANKI",
+    "name": "SOHRABAD",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005601"
+  },
+  {
+    "serial": 20318,
+    "district": "BARABANKI",
+    "name": "SURYAPUR KHAPRAILA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461006301"
+  },
+  {
+    "serial": 20319,
+    "district": "BARABANKI",
+    "name": "TERA DAULATPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007101"
+  },
+  {
+    "serial": 20320,
+    "district": "BARABANKI",
+    "name": "TERASANI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461000401"
+  },
+  {
+    "serial": 20321,
+    "district": "BARABANKI",
+    "name": "THAKUR BAKSH PURVA",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461011001"
+  },
+  {
+    "serial": 20322,
+    "district": "BARABANKI",
+    "name": "UDHAULI",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005701"
+  },
+  {
+    "serial": 20323,
+    "district": "BARABANKI",
+    "name": "WAJIDPUR",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461007701"
+  },
+  {
+    "serial": 20324,
+    "district": "BARABANKI",
+    "name": "YAKOTGANJ",
+    "area": "Rural",
+    "type": "PS",
+    "block": "Masauli",
+    "udise": "9461005101"
+  }
+]
