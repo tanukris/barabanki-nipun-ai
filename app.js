@@ -259,7 +259,14 @@ function getLocalAcademicReply(message) {
 स्थानीय वस्तुओं से जोड़ और घटाव का अभ्यास कराइए।`;
   }
 
-  // Remedial Teaching
+  // Detailed or multi-day remedial plans must go to Gemini.
+  // Keep the short local fallback only for broad, non-specific remedial requests.
+  const asksStructuredRemedialPlan =
+    /remedial|उपचारात्मक|पीछे चल/.test(q) &&
+    /(\b\d+\s*[- ]?day|\bthree\s+days?\b|\bthree-day\b|तीन\s*दिन|3\s*दिन|दिनों\s*की|दिन\s*की\s*(?:योजना|प्लान)|विस्तृत\s*(?:योजना|प्लान)|प्रत्येक\s*दिन|हर\s*दिन|assessment|मूल्यांकन|मूल्यांकन\s*भी|t l m|\btlm\b)/i.test(q);
+  if (asksStructuredRemedialPlan) return null;
+
+  // Remedial Teaching — concise fallback for general requests only.
   if (/remedial|उपचारात्मक|पीछे चल/.test(q)) {
     return `🌱 REMEDIAL TEACHING PLAN
 
