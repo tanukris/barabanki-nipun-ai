@@ -88,11 +88,14 @@ async function getRosterReply(message) {
       });
     }
     if (!matches.length) return 'इस नाम/UDISE/Team Number/तारीख के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
-    const lines = matches.slice(0, 25).map(s =>
+    // Date-only queries can legitimately return the full assessment day (107 records).
+    // Keep the normal cap for narrower team/UDISE/school lookups.
+    const displayLimit = dateMatch && !teamMatch && !udiseMatch ? 150 : 25;
+    const lines = matches.slice(0, displayLimit).map(s =>
       '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
       ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
     );
-    const more = matches.length > 25 ? '\nShowing first 25 of ' + matches.length + ' matching school records.' : '';
+    const more = matches.length > displayLimit ? '\nShowing first ' + displayLimit + ' of ' + matches.length + ' matching school records.' : '';
     return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n' +
       lines.join('\n') + more +
       '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
