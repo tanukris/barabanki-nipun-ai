@@ -35,13 +35,15 @@ async function getRosterReply(message) {
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
     const udiseMatch = q.match(/\b0?\d{10,11}\b/);
-    const dateMatch = q.match(/(?:2027[-/ ]01[-/ ](22|27)|(22|27)[-/ ](?:01|jan(?:uary)?)[-/ ]?2027)/i);
+    // Accept ISO, numeric, English and Hindi date formats (e.g. 2027-01-22, 22/01/2027, 22 January 2027, 22 जनवरी 2027).
+    const normalizedDateQuery = q.replace(/[०-९]/g, digit => String("०१२३४५६७८९".indexOf(digit)));
+    const dateMatch = normalizedDateQuery.match(/(?:2027[-/ ]0?1[-/ ](22|27)|(22|27)[-/ ](?:0?1|jan(?:uary)?|जनवरी)[,./ -]*(?:2027)?|जनवरी\s*(22|27)(?:[,./ -]*2027)?)/i);
     const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
     if (!rosterIntent) return null;
 
     // If a user asks multiple roster questions in one message, answer each independently.
     if (teamMatch && udiseMatch && dateMatch) {
-      const day = dateMatch[1] || dateMatch[2];
+      const day = dateMatch[1] || dateMatch[2] || dateMatch[3];
       const teamRows = schools.filter(s => s.teamNo === Number(teamMatch[1]));
       const udiseRows = schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
       const dateRows = schools.filter(s => s.visitDate.endsWith('-' + day));
