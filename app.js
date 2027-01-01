@@ -63,7 +63,7 @@ async function getRosterReply(message) {
 
     let matches = schools;
     if (dateMatch) {
-      const day = dateMatch[1] || dateMatch[2];
+      const day = dateMatch[1] || dateMatch[2] || dateMatch[3];
       matches = matches.filter(s => s.visitDate.endsWith('-' + day));
     }
     if (teamMatch) {
