@@ -5,7 +5,7 @@ const input = $('#input');
 
 let lang = 'both';
 
-// Netlify Functions endpoint
+// Cloudflare Worker API endpoint
 const CHAT_ENDPOINT = '/api/chat';
 
 function add(t, who = 'bot') {
