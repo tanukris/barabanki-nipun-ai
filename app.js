@@ -6,7 +6,7 @@ const input = $('#input');
 let lang = 'both';
 
 // Netlify Functions endpoint
-const CHAT_ENDPOINT = '/.netlify/functions/chat';
+const CHAT_ENDPOINT = '/api/chat';
 
 function add(t, who = 'bot') {
   const d = document.createElement('div');
