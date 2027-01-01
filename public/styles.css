@@ -89,3 +89,6 @@
   margin-top: 16px;
   letter-spacing: 1px;
   }
+
+/* Functional School Directory filter tabs */
+.stats{display:flex;gap:8px;flex-wrap:wrap}.school-filter{border:1px solid #d8e7ee;border-radius:14px;background:#fff;color:#31566b;padding:9px 12px;font:inherit;font-size:12px;box-shadow:0 3px 0 #dce9ef}.school-filter b{display:block;font-size:17px;color:#087f83}.school-filter.active{background:linear-gradient(135deg,#0b526d,#0aa99a);color:#fff;border-color:transparent;box-shadow:0 4px 0 #07506a}.school-filter.active b{color:#fff}.school-filter:focus-visible{outline:3px solid #ffc969;outline-offset:2px}
