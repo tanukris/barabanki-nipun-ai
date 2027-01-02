@@ -47,7 +47,7 @@ async function getRosterReply(message) {
     });
     const rosterIntent = Boolean(
       teamMatch || udiseMatch || dateMatch || schoolMatches.length ||
-      /\b(roster|roaster|schedule|timetable|team|teams|member|members|name|names|udise|visit|assessment|date|january|jan)\b|टीम|सदस्य|नाम|यूडाइस|रोस्टर|मूल्यांकन|आकलन|तिथि|तारीख|जनवरी/i.test(q)
+      /\b(roster|roaster|schedule|timetable|team|teams|member|members|udise|visit|date|january|jan)\b|\bassessment\s+(?:roster|schedule|date|team|visit)\b|टीम|सदस्य|यूडाइस|रोस्टर|आकलन\s*(?:सूची|तिथि|टीम|कार्यक्रम)|तिथि|तारीख|जनवरी/i.test(q)
     );
     if (!rosterIntent) return null;
 
