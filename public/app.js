@@ -24,109 +24,76 @@ async function getRosterReply(message) {
     rosterPromise ||= fetch('./roster.csv').then(async res => {
       if (!res.ok) throw new Error('Roster unavailable');
       const raw = await res.text();
-      const lines = raw.trim().split(/\r?\n/).slice(1);
-      return lines.map(line => {
+      return raw.trim().split(/\r?\n/).slice(1).filter(Boolean).map(line => {
         const [visitDate, team, schoolName, udise, member1, member2] = line.split('|');
-        return { visitDate, teamNo: Number(team), schoolName, udise, teamMembers: [member1, member2] };
+        return { visitDate, teamNo: Number(team), schoolName, udise, teamMembers: [member1, member2].filter(Boolean) };
       });
     });
+
     const schools = await rosterPromise;
-    const toAsciiDigits = value => String(value || '').replace(/[०-९]/g, digit => String('०१२३४५६७८९'.indexOf(digit)));
+    const toAsciiDigits = value => String(value || '').replace(/[०-९]/g, d => String('०१२३४५६७८९'.indexOf(d)));
     const q = toAsciiDigits(message).toLowerCase();
     const normalize = value => toAsciiDigits(value).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, '');
+
     const teamMatch = q.match(/(?:team|टीम)\s*(?:(?:no\.?|number|नंबर|संख्या)\s*)?(\d{2,3})/i);
     const udiseMatch = q.match(/\b0?\d{10,11}\b/);
-    // Accept ISO, numeric, English and Hindi dates, including Devanagari digits.
     const dateMatch = q.match(/(?:2027[-/ .]0?1[-/ .](22|27)|(22|27)[-/ .](?:0?1|jan(?:uary)?|जनवरी)[,./ -]*(?:2027)?|(?:jan(?:uary)?|जनवरी)[,./ -]*(22|27)(?:[,./ -]*2027)?)/i);
-    // Match a known school name even when the user does not write "school" or "roster".
+
     const qKey = normalize(q);
-    const hasKnownSchool = schools.some(s => {
-      const key = normalize(s.schoolName).replace(/^(?:ps|compositeschool|primaryschool)/, '');
-      return key.length >= 5 && qKey.includes(key);
+    const schoolMatches = schools.filter(s => {
+      const full = normalize(s.schoolName);
+      const shortName = full.replace(/^(?:ps|compositeschool|primaryschool)/, '');
+      return (shortName.length >= 4 && qKey.includes(shortName)) || (full.length >= 5 && qKey.includes(full));
     });
-    const explicitRosterIntent = /\b(roster|roaster|schedule|timetable|team|teams|member|members|name|names|udise|visit|assessment|date|january|jan)\b|टीम|सदस्य|नाम|यूडाइस|रोस्टर|रॉस्टर|निर्धारित\s*तिथि|मूल्यांकन|आकलन|तिथि|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी/i.test(q);
-    const rosterIntent = Boolean(teamMatch || udiseMatch || dateMatch || hasKnownSchool || explicitRosterIntent);    
+    const rosterIntent = Boolean(
+      teamMatch || udiseMatch || dateMatch || schoolMatches.length ||
+      /\b(roster|roaster|schedule|timetable|team|teams|member|members|name|names|udise|visit|assessment|date|january|jan)\b|टीम|सदस्य|नाम|यूडाइस|रोस्टर|मूल्यांकन|आकलन|तिथि|तारीख|जनवरी/i.test(q)
+    );
     if (!rosterIntent) return null;
 
-    // If a user asks multiple roster questions in one message, answer each independently.
-    if (teamMatch && udiseMatch && dateMatch) {
-      const day = dateMatch[1] || dateMatch[2] || dateMatch[3];
-      const teamRows = schools.filter(s => s.teamNo === Number(teamMatch[1]));
-      const udiseRows = schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
-      const dateRows = schools.filter(s => s.visitDate.endsWith('-' + day));
-      const formatRows = rows => rows.map(s =>
-        '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
-        ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
-      );
-      const section = (heading, rows, limit = 25) =>
-        heading + '\n' + (rows.length ? formatRows(rows).slice(0, limit).join('\n') : 'कोई रिकॉर्ड नहीं मिला।') +
-        (rows.length > limit ? '\nऔर ' + (rows.length - limit) + ' रिकॉर्ड हैं।' : '');
-      return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n\n' +
-        section('1. Team ' + teamMatch[1] + ' — सभी स्कूल', teamRows) + '\n\n' +
-        section('2. UDISE ' + udiseMatch[0] + ' — स्कूल/टीम', udiseRows) + '\n\n' +
-        section('3. ' + day + ' January 2027 — assessment schools', dateRows) +
-        '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
-    }
-
-    // Broad roster questions should return the complete date/team overview.
-    if (!teamMatch && !udiseMatch && !dateMatch && !hasKnownSchool) {
-      const byTeam = new Map();
-      schools.forEach(s => {
-        const key = String(s.teamNo);
-        if (!byTeam.has(key)) byTeam.set(key, { teamNo: s.teamNo, visitDate: s.visitDate, schools: [], members: s.teamMembers });
-        byTeam.get(key).schools.push(s.schoolName);
-      });
-      const dateCounts = new Map();
-      schools.forEach(s => dateCounts.set(s.visitDate, (dateCounts.get(s.visitDate) || 0) + 1));
-      const dateSummary = [...dateCounts.entries()].sort((a,b) => a[0].localeCompare(b[0]))
-        .map(([date,count]) => '• ' + date + ' — ' + count + ' विद्यालय');
-      const teamSummary = [...byTeam.values()].sort((a,b) => a.teamNo-b.teamNo)
-        .map(t => '• Team ' + t.teamNo + ' | Date: ' + t.visitDate + ' | Schools: ' + t.schools.join(', ') + ' | Members: ' + t.members.join(', '));
-      return '📋 MASAULI NIPUN ASSESSMENT ROSTER — JANUARY 2027\n\nAssessment dates:\n' +
-        dateSummary.join('\n') + '\n\nTeam-wise schools and members:\n' + teamSummary.join('\n') +
-        '\n\nSource: Datewise NIPUN Assessment Roster.';
-    }
-
     let matches = schools;
-    if (dateMatch) {
-      const day = dateMatch[1] || dateMatch[2] || dateMatch[3];
-      matches = matches.filter(s => s.visitDate.endsWith('-' + day));
-    }
-    if (teamMatch) {
-      matches = matches.filter(s => s.teamNo === Number(teamMatch[1]));
-    }
+    if (teamMatch) matches = matches.filter(s => s.teamNo === Number(teamMatch[1]));
     if (udiseMatch) {
       const code = udiseMatch[0].padStart(11, '0');
       matches = matches.filter(s => s.udise === code);
     }
-
-    // Also honor school-name terms when a date/team/UDISE is included in the same question.
-    const stopWords = new Set([
-      'roster','roaster','assessment','schedule','timetable','nipun','team','teams','school','schools','composite','primary','visit','date','january','jan','2027','udise','code','number','no','id','details','all','list','पूरी','निर्धारित','सभी','जनवरी','लिए','उनके','उनका','उनकी','सबھی','sabhi','sab','saare','saari',
-      'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members','member','name','names','naam','teacher','teachers','staff','information','info',
-      'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye',
-      'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','नाम','नामों','सदस्य','सदस्यों','शिक्षक','शिक्षकों','दिखाएं','दिखाइए','नंबर','संख्या','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','विद्यालयों','स्कूल','स्कूलों','टीम','निपुण','सभी','सूची','सारी','समस्त'
-    ]);
-    const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/)
-      .filter(w => (w.length > 2 || /^[12]$/.test(w)) && !stopWords.has(w) && normalize(w).length > 0 && !/^\d+$/.test(w) || /^[12]$/.test(w) && !stopWords.has(w));
-    if (tokens.length) {
-      matches = matches.filter(s => {
-        const school = normalize(s.schoolName);
-        return tokens.every(w => school.includes(normalize(w)));
-      });
+    if (dateMatch) {
+      const day = dateMatch[1] || dateMatch[2] || dateMatch[3];
+      matches = matches.filter(s => s.visitDate.endsWith('-' + day));
     }
-    if (!matches.length) return 'इस नाम/UDISE/Team Number/तारीख के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
-    // Date-only queries can legitimately return the full assessment day (107 records).
-    // Keep the normal cap for narrower team/UDISE/school lookups.
-    const displayLimit = dateMatch && !teamMatch && !udiseMatch ? 150 : 25;
-    const lines = matches.slice(0, displayLimit).map(s =>
-      '• ' + s.schoolName + ' | UDISE: ' + s.udise + ' | Date: ' + s.visitDate +
-      ' | Team ' + s.teamNo + ' | Members: ' + s.teamMembers.join(', ')
-    );
-    const more = matches.length > displayLimit ? '\nShowing first ' + displayLimit + ' of ' + matches.length + ' matching school records.' : '';
-    return '📋 NIPUN ASSESSMENT ROSTER — MASAULI, JANUARY 2027\n' +
-      lines.join('\n') + more +
-      '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+    if (schoolMatches.length) {
+      const selected = new Set(schoolMatches.map(s => s.udise));
+      matches = matches.filter(s => selected.has(s.udise));
+    }
+
+    const format = s => '• ' + s.schoolName + ' | UDISE: ' + s.udise +
+      ' | Assessment: ' + s.visitDate + ' | Team ' + s.teamNo +
+      ' | Members: ' + (s.teamMembers.length ? s.teamMembers.join(' & ') : 'नाम उपलब्ध नहीं');
+
+    if (!matches.length) {
+      return 'इस विवरण से January 2027 roster में कोई रिकॉर्ड नहीं मिला। कृपया विद्यालय का नाम, Team Number या UDISE दोबारा जाँचें।';
+    }
+
+    // When no exact team, date, UDISE or school was specified, summarize the full roster.
+    if (!teamMatch && !udiseMatch && !dateMatch && !schoolMatches.length) {
+      const byDate = [...new Set(schools.map(s => s.visitDate))].sort();
+      const byTeam = [...new Set(schools.map(s => s.teamNo))].sort((a,b) => a-b);
+      return '📋 MASAULI NIPUN ASSESSMENT ROSTER — JANUARY 2027\n\n' +
+        'Assessment Dates: ' + byDate.join(', ') + '\n' +
+        'Total school records: ' + schools.length + '\n' +
+        'Teams: ' + byTeam.join(', ') + '\n\n' +
+        'Team-wise details:\n' + byTeam.map(team => {
+          const rows = schools.filter(s => s.teamNo === team);
+          const first = rows[0];
+          return 'Team ' + team + ' | Date: ' + first.visitDate +
+            ' | Members: ' + first.teamMembers.join(' & ') +
+            ' | Schools: ' + rows.map(s => s.schoolName).join(', ');
+        }).join('\n');
+    }
+
+    return '📋 MASAULI NIPUN ASSESSMENT ROSTER — JANUARY 2027\n\n' +
+      matches.map(format).join('\n') +
+      '\n\nSource: Datewise NIPUN Assessment Roster.';
   } catch (e) {
     console.error('Roster lookup failed:', e);
     return null;
