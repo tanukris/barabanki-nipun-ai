@@ -45,7 +45,8 @@ async function getRosterReply(message) {
       return key.length >= 5 && qKey.includes(key);
     });
     const explicitRosterIntent = /\b(roster|roaster|schedule|timetable|team|udise|visit|assessment\s*(?:date|schedule|team))\b|टीम|यूडाइस|रोस्टर|रॉस्टर|निर्धारित\s*तिथि|मूल्यांकन\s*(?:तिथि|तारीख|शेड्यूल)|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
-    const rosterIntent = Boolean(teamMatch || udiseMatch || dateMatch || hasKnownSchool || explicitRosterIntent);    if (!rosterIntent) return null;
+    const rosterIntent = Boolean(teamMatch || udiseMatch || dateMatch || hasKnownSchool || explicitRosterIntent);    
+    if (!rosterIntent) return null;
 
     // If a user asks multiple roster questions in one message, answer each independently.
     if (teamMatch && udiseMatch && dateMatch) {
