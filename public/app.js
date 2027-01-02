@@ -37,7 +37,7 @@ async function getRosterReply(message) {
     const teamMatch = q.match(/(?:team|टीम)\s*(?:(?:no\.?|number|नंबर|संख्या)\s*)?(\d{2,3})/i);
     const udiseMatch = q.match(/\b0?\d{10,11}\b/);
     // Accept ISO, numeric, English and Hindi dates, including Devanagari digits.
-    const dateMatch = q.match(/(?:2027[-/ .]0?1[-/ .](22|27)|(22|27)[-/ .](?:0?1|jan(?:uary)?|जनवरी)[,./ -]*(?:2027)?|जनवरी\s*(22|27)(?:[,./ -]*2027)?)/i);
+    const dateMatch = q.match(/(?:2027[-/ .]0?1[-/ .](22|27)|(22|27)[-/ .](?:0?1|jan(?:uary)?|जनवरी)[,./ -]*(?:2027)?|(?:jan(?:uary)?|जनवरी)[,./ -]*(22|27)(?:[,./ -]*2027)?)/i);
     // Match a known school name even when the user does not write "school" or "roster".
     const qKey = normalize(q);
     const hasKnownSchool = schools.some(s => {
