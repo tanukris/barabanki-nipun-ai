@@ -323,7 +323,9 @@ function getLocalAcademicReply(message) {
     return null;
   }
 
-  // Only explicit preparation-plan requests use the local fallback.\n  // Factual, policy and assessment questions go to Gemini.\n  if (/(nipun|निपुण)/.test(q) && /(preparation|तैयारी|अभ्यास योजना|तैयारी योजना|prepare)/i.test(q)) {
+  // Only explicit preparation-plan requests use the local fallback.
+  // Factual, policy and assessment questions go to Gemini.
+  if (/(nipun|निपुण)/.test(q) && /(preparation|तैयारी|अभ्यास योजना|तैयारी योजना|prepare)/i.test(q)) {
     return `🎯 NIPUN PREPARATION PLAN
 
 1. बच्चों के वर्तमान सीखने के स्तर की पहचान करें।
