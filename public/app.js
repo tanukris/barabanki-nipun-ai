@@ -44,7 +44,7 @@ async function getRosterReply(message) {
       const key = normalize(s.schoolName).replace(/^(?:ps|compositeschool|primaryschool)/, '');
       return key.length >= 5 && qKey.includes(key);
     });
-    const explicitRosterIntent = /\b(roster|roaster|schedule|timetable|team|udise|visit|assessment\s*(?:date|schedule|team))\b|टीम|यूडाइस|रोस्टर|रॉस्टर|निर्धारित\s*तिथि|मूल्यांकन\s*(?:तिथि|तारीख|शेड्यूल)|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
+    const explicitRosterIntent = /\b(roster|roaster|schedule|timetable|team|teams|member|members|name|names|udise|visit|assessment|date|january|jan)\b|टीम|सदस्य|नाम|यूडाइस|रोस्टर|रॉस्टर|निर्धारित\s*तिथि|मूल्यांकन|आकलन|तिथि|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी/i.test(q);
     const rosterIntent = Boolean(teamMatch || udiseMatch || dateMatch || hasKnownSchool || explicitRosterIntent);    
     if (!rosterIntent) return null;
 
@@ -66,6 +66,25 @@ async function getRosterReply(message) {
         section('2. UDISE ' + udiseMatch[0] + ' — स्कूल/टीम', udiseRows) + '\n\n' +
         section('3. ' + day + ' January 2027 — assessment schools', dateRows) +
         '\n\nSource: Datewise NIPUN Assessment Roster. Team members’ names only; phone numbers are not displayed.';
+    }
+
+    // Broad roster questions should return the complete date/team overview.
+    if (!teamMatch && !udiseMatch && !dateMatch && !hasKnownSchool) {
+      const byTeam = new Map();
+      schools.forEach(s => {
+        const key = String(s.teamNo);
+        if (!byTeam.has(key)) byTeam.set(key, { teamNo: s.teamNo, visitDate: s.visitDate, schools: [], members: s.teamMembers });
+        byTeam.get(key).schools.push(s.schoolName);
+      });
+      const dateCounts = new Map();
+      schools.forEach(s => dateCounts.set(s.visitDate, (dateCounts.get(s.visitDate) || 0) + 1));
+      const dateSummary = [...dateCounts.entries()].sort((a,b) => a[0].localeCompare(b[0]))
+        .map(([date,count]) => '• ' + date + ' — ' + count + ' विद्यालय');
+      const teamSummary = [...byTeam.values()].sort((a,b) => a.teamNo-b.teamNo)
+        .map(t => '• Team ' + t.teamNo + ' | Date: ' + t.visitDate + ' | Schools: ' + t.schools.join(', ') + ' | Members: ' + t.members.join(', '));
+      return '📋 MASAULI NIPUN ASSESSMENT ROSTER — JANUARY 2027\n\nAssessment dates:\n' +
+        dateSummary.join('\n') + '\n\nTeam-wise schools and members:\n' + teamSummary.join('\n') +
+        '\n\nSource: Datewise NIPUN Assessment Roster.';
     }
 
     let matches = schools;
