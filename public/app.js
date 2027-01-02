@@ -563,10 +563,10 @@ input.addEventListener('input', () => {
           'क्षेत्र: ' + record.area,
           'विकास खंड: ' + record.block,
           'जनपद: ' + record.district
-        ].join('\\n');
+        ].join('\n');
 
         ask(
-          'इस विद्यालय के उपलब्ध स्थानीय डेटाबेस रिकॉर्ड को स्पष्ट रूप से प्रस्तुत करें। कोई अतिरिक्त छात्र संख्या, शिक्षक विवरण, फोन नंबर या अन्य अपुष्ट जानकारी न जोड़ें।\\n\\n' + schoolDetails,
+          'विद्यालय की उपलब्ध जानकारी दें। अपुष्ट विवरण न जोड़ें।\n\n' + schoolDetails,
           { source: 'school-directory', schoolRecord: record }
         );
       };
