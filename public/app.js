@@ -508,9 +508,28 @@ input.addEventListener('input', () => {
         const school = btn.dataset.school;
         const code = btn.dataset.code;
 
+        const record = schools.find(s =>
+          String(s.udise) === String(code) &&
+          String(s.name).toLowerCase() === String(school).toLowerCase()
+        );
+
+        if (!record) {
+          add('विद्यालय का रिकॉर्ड स्थानीय डेटाबेस में नहीं मिला।', 'assistant');
+          return;
+        }
+
+        const schoolDetails = [
+          'विद्यालय का नाम: ' + record.name,
+          'UDISE कोड: ' + record.udise,
+          'विद्यालय का प्रकार: ' + (record.type === 'PS' ? 'Primary School (PS)' : record.type),
+          'क्षेत्र: ' + record.area,
+          'विकास खंड: ' + record.block,
+          'जनपद: ' + record.district
+        ].join('\\n');
+
         ask(
-          `विद्यालय ${school} (UDISE ${code}) के बारे में उपलब्ध inbuilt database के आधार पर जानकारी दें।`,
-          { source: 'school-directory' }
+          'इस विद्यालय के उपलब्ध स्थानीय डेटाबेस रिकॉर्ड को स्पष्ट रूप से प्रस्तुत करें। कोई अतिरिक्त छात्र संख्या, शिक्षक विवरण, फोन नंबर या अन्य अपुष्ट जानकारी न जोड़ें।\\n\\n' + schoolDetails,
+          { source: 'school-directory', schoolRecord: record }
         );
       };
     });
