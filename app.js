@@ -359,9 +359,33 @@ async function ask(t, options = {}) {
         : 'कृपया हिंदी और English दोनों में उत्तर दें।';
 
     const message = t + '\n\n' + languageInstruction;
-    // A School Directory selection is a verified local record; answer from it directly.
+    // A School Directory selection should also show its matching assessment roster entry.
     if (options.source === 'school-directory' && options.schoolRecord) {
       const s = options.schoolRecord;
+      let assessmentLines = ['Assessment roster: January 2027 में इस UDISE का रिकॉर्ड नहीं मिला।'];
+      try {
+        rosterPromise ||= fetch('./roster.csv').then(async res => {
+          if (!res.ok) throw new Error('Roster unavailable');
+          const raw = await res.text();
+          return raw.trim().split(/\r?\n/).slice(1).filter(Boolean).map(line => {
+            const [visitDate, team, schoolName, udise, member1, member2] = line.split('|');
+            return { visitDate, teamNo: Number(team), schoolName, udise, teamMembers: [member1, member2].filter(Boolean) };
+          });
+        });
+        const rosterRows = await rosterPromise;
+        const code = String(s.udise || '').replace(/^0+/, '');
+        const match = rosterRows.find(r => String(r.udise || '').replace(/^0+/, '') === code);
+        if (match) {
+          assessmentLines = [
+            'Assessment Date: ' + match.visitDate,
+            'Assessment Team: ' + match.teamNo,
+            'Team Members: ' + match.teamMembers.join(' & ')
+          ];
+        }
+      } catch (err) {
+        console.error('School assessment lookup failed:', err);
+        assessmentLines = ['Assessment roster अभी load नहीं हो पाया। कृपया थोड़ी देर बाद पुनः प्रयास करें।'];
+      }
       p.textContent = [
         '🏫 विद्यालय की उपलब्ध जानकारी',
         'विद्यालय का नाम: ' + s.name,
@@ -371,11 +395,13 @@ async function ask(t, options = {}) {
         'विकास खंड: ' + s.block,
         'जनपद: ' + s.district,
         '',
-        'नोट: यह जानकारी स्थानीय inbuilt school directory से ली गई है।'
+        '📋 NIPUN ASSESSMENT DETAILS',
+        ...assessmentLines,
+        '',
+        'नोट: विद्यालय विवरण local school directory और assessment विवरण January 2027 roster से लिया गया है।'
       ].join('\n');
       return;
-    }
-// School Directory button requests must bypass roster matching.
+    }// School Directory button requests must bypass roster matching.
 const rosterReply = options.source === 'school-directory' ? null : await getRosterReply(t);
 if (rosterReply) {
   p.textContent = rosterReply;
