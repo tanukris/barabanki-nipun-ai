@@ -33,18 +33,18 @@ async function getRosterReply(message) {
     const schools = await rosterPromise;
     const toAsciiDigits = value => String(value || '').replace(/[०-९]/g, digit => String('०१२३४५६७८९'.indexOf(digit)));
     const q = toAsciiDigits(message).toLowerCase();
-    const normalize = value => toAsciiDigits(value).toLowerCase().replace(/[^a-z0-9\\u0900-\\u097f]/g, '');
-    const teamMatch = q.match(/(?:team|टीम)\\s*(?:(?:no\\.?|number|नंबर|संख्या)\\s*)?(\\d{2,3})/i);
-    const udiseMatch = q.match(/\\b0?\\d{10,11}\\b/);
+    const normalize = value => toAsciiDigits(value).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, '');
+    const teamMatch = q.match(/(?:team|टीम)\s*(?:(?:no\.?|number|नंबर|संख्या)\s*)?(\d{2,3})/i);
+    const udiseMatch = q.match(/\b0?\d{10,11}\b/);
     // Accept ISO, numeric, English and Hindi dates, including Devanagari digits.
-    const dateMatch = q.match(/(?:2027[-/ .]0?1[-/ .](22|27)|(22|27)[-/ .](?:0?1|jan(?:uary)?|जनवरी)[,./ -]*(?:2027)?|जनवरी\\s*(22|27)(?:[,./ -]*2027)?)/i);
+    const dateMatch = q.match(/(?:2027[-/ .]0?1[-/ .](22|27)|(22|27)[-/ .](?:0?1|jan(?:uary)?|जनवरी)[,./ -]*(?:2027)?|जनवरी\s*(22|27)(?:[,./ -]*2027)?)/i);
     // Match a known school name even when the user does not write "school" or "roster".
     const qKey = normalize(q);
     const hasKnownSchool = schools.some(s => {
       const key = normalize(s.schoolName).replace(/^(?:ps|compositeschool|primaryschool)/, '');
       return key.length >= 5 && qKey.includes(key);
     });
-    const explicitRosterIntent = /\\b(roster|roaster|schedule|timetable|team|udise|visit|assessment\\s*(?:date|schedule|team))\\b|टीम|यूडाइस|रोस्टर|रॉस्टर|निर्धारित\\s*तिथि|मूल्यांकन\\s*(?:तिथि|तारीख|शेड्यूल)|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
+    const explicitRosterIntent = /\b(roster|roaster|schedule|timetable|team|udise|visit|assessment\s*(?:date|schedule|team))\b|टीम|यूडाइस|रोस्टर|रॉस्टर|निर्धारित\s*तिथि|मूल्यांकन\s*(?:तिथि|तारीख|शेड्यूल)|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
     const rosterIntent = Boolean(teamMatch || udiseMatch || dateMatch || hasKnownSchool || explicitRosterIntent);    if (!rosterIntent) return null;
 
     // If a user asks multiple roster questions in one message, answer each independently.
