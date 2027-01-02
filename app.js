@@ -373,6 +373,22 @@ async function ask(t, options = {}) {
         : 'कृपया हिंदी और English दोनों में उत्तर दें।';
 
     const message = t + '\n\n' + languageInstruction;
+    // A School Directory selection is a verified local record; answer from it directly.
+    if (options.source === 'school-directory' && options.schoolRecord) {
+      const s = options.schoolRecord;
+      p.textContent = [
+        '🏫 विद्यालय की उपलब्ध जानकारी',
+        'विद्यालय का नाम: ' + s.name,
+        'UDISE कोड: ' + s.udise,
+        'विद्यालय का प्रकार: ' + (s.type === 'PS' ? 'Primary School (PS)' : s.type),
+        'क्षेत्र: ' + s.area,
+        'विकास खंड: ' + s.block,
+        'जनपद: ' + s.district,
+        '',
+        'नोट: यह जानकारी स्थानीय inbuilt school directory से ली गई है।'
+      ].join('\n');
+      return;
+    }
 // School Directory button requests must bypass roster matching.
 const rosterReply = options.source === 'school-directory' ? null : await getRosterReply(t);
 if (rosterReply) {
