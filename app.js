@@ -31,17 +31,26 @@ async function getRosterReply(message) {
       });
     });
     const schools = await rosterPromise;
-    const q = String(message).toLowerCase();
-    const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const teamMatch = q.match(/(?:team|टीम)\s*(?:no\.?\s*)?(\d{2,3})/i);
+    const toAsciiDigits = value => String(value || '').replace(/[०-९]/g, digit => String('०१२३४५६७८९'.indexOf(digit)));
+    const q = toAsciiDigits(message).toLowerCase();
+    const normalize = value => toAsciiDigits(value).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, '');
+    const teamMatch = q.match(/(?:team|टीम)\s*(?:(?:no\.?|number|नंबर|संख्या)\s*)?(\d{2,3})/i);
     const udiseMatch = q.match(/\b0?\d{10,11}\b/);
-    const dateMatch = q.match(/(?:2027[-/ ]01[-/ ](22|27)|(22|27)[-/ ](?:01|jan(?:uary)?|जनवरी)[-/ ]?2027)/i);
-    const rosterIntent = /roster|roaster|assessment|निपुण|टीम|team|udise|code|name|नाम|विद्यालय|स्कूल|school|visit|तारीख|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
+    // Accept ISO, numeric, English and Hindi dates, including Devanagari digits.
+    const dateMatch = q.match(/(?:2027[-/ .]0?1[-/ .](22|27)|(22|27)[-/ .](?:0?1|jan(?:uary)?|जनवरी)[,./ -]*(?:2027)?|जनवरी\s*(22|27)(?:[,./ -]*2027)?)/i);
+    // Match a known school name even when the user does not write "school" or "roster".
+    const qKey = normalize(q);
+    const hasKnownSchool = schools.some(s => {
+      const key = normalize(s.schoolName).replace(/^(?:ps|compositeschool|primaryschool)/, '');
+      return key.length >= 5 && qKey.includes(key);
+    });
+    const explicitRosterIntent = /\b(roster|roaster|schedule|timetable|team|udise|visit|assessment\s*(?:date|schedule|team))\b|टीम|यूडाइस|रोस्टर|रॉस्टर|निर्धारित\s*तिथि|मूल्यांकन\s*(?:तिथि|तारीख|शेड्यूल)|किस दिन|कब जाना|जाएगा|जाएगी|जनवरी|january/i.test(q);
+    const rosterIntent = Boolean(teamMatch || udiseMatch || dateMatch || hasKnownSchool || explicitRosterIntent);    
     if (!rosterIntent) return null;
 
     // If a user asks multiple roster questions in one message, answer each independently.
     if (teamMatch && udiseMatch && dateMatch) {
-      const day = dateMatch[1] || dateMatch[2];
+      const day = dateMatch[1] || dateMatch[2] || dateMatch[3];
       const teamRows = schools.filter(s => s.teamNo === Number(teamMatch[1]));
       const udiseRows = schools.filter(s => s.udise === udiseMatch[0].padStart(11, '0'));
       const dateRows = schools.filter(s => s.visitDate.endsWith('-' + day));
@@ -61,7 +70,7 @@ async function getRosterReply(message) {
 
     let matches = schools;
     if (dateMatch) {
-      const day = dateMatch[1] || dateMatch[2];
+      const day = dateMatch[1] || dateMatch[2] || dateMatch[3];
       matches = matches.filter(s => s.visitDate.endsWith('-' + day));
     }
     if (teamMatch) {
@@ -74,10 +83,10 @@ async function getRosterReply(message) {
 
     // Also honor school-name terms when a date/team/UDISE is included in the same question.
     const stopWords = new Set([
-      'roster','roaster','assessment','nipun','team','teams','school','schools','composite','primary','visit','date','january','jan','2027','udise','code','number','no','id','details','all','list','पूरी','निर्धारित','सभी','जनवरी','लिए','उनके','उनका','उनकी','सबھی','sabhi','sab','saare','saari',
+      'roster','roaster','assessment','schedule','timetable','nipun','team','teams','school','schools','composite','primary','visit','date','january','jan','2027','udise','code','number','no','id','details','all','list','पूरी','निर्धारित','सभी','जनवरी','लिए','उनके','उनका','उनकी','सबھی','sabhi','sab','saare','saari',
       'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members',
       'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye',
-      'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','विद्यालयों','स्कूल','स्कूलों','टीम','निपुण','सभी','सूची','सारी','समस्त'
+      'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','बताएं','बताइए','बताइये','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','विद्यालयों','स्कूल','स्कूलों','टीम','निपुण','सभी','सूची','सारी','समस्त','पूरा','विवरण','जानकारी','बताओ','दें','दीजिए','दीजिये','कृपया'
     ]);
     const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/)
       .filter(w => (w.length > 2 || /^[12]$/.test(w)) && !stopWords.has(w) && normalize(w).length > 0 && !/^\d+$/.test(w) || /^[12]$/.test(w) && !stopWords.has(w));
@@ -314,8 +323,9 @@ function getLocalAcademicReply(message) {
     return null;
   }
 
-  // NIPUN Preparation
-  if (/nipun|निपुण/.test(q)) {
+  // Only explicit preparation-plan requests use the local fallback.
+  // Factual, policy and assessment questions go to Gemini.
+  if (/(nipun|निपुण)/.test(q) && /(preparation|तैयारी|अभ्यास योजना|तैयारी योजना|prepare)/i.test(q)) {
     return `🎯 NIPUN PREPARATION PLAN
 
 1. बच्चों के वर्तमान सीखने के स्तर की पहचान करें।
@@ -346,7 +356,7 @@ async function askGemini(message) {
 }
 
 // Main AI Chat
-async function ask(t) {
+async function ask(t, options = {}) {
   if (!t.trim()) return;
 
   add(t, 'user');
@@ -363,7 +373,24 @@ async function ask(t) {
         : 'कृपया हिंदी और English दोनों में उत्तर दें।';
 
     const message = t + '\n\n' + languageInstruction;
-const rosterReply = await getRosterReply(t);
+    // A School Directory selection is a verified local record; answer from it directly.
+    if (options.source === 'school-directory' && options.schoolRecord) {
+      const s = options.schoolRecord;
+      p.textContent = [
+        '🏫 विद्यालय की उपलब्ध जानकारी',
+        'विद्यालय का नाम: ' + s.name,
+        'UDISE कोड: ' + s.udise,
+        'विद्यालय का प्रकार: ' + (s.type === 'PS' ? 'Primary School (PS)' : s.type),
+        'क्षेत्र: ' + s.area,
+        'विकास खंड: ' + s.block,
+        'जनपद: ' + s.district,
+        '',
+        'नोट: यह जानकारी स्थानीय inbuilt school directory से ली गई है।'
+      ].join('\n');
+      return;
+    }
+// School Directory button requests must bypass roster matching.
+const rosterReply = options.source === 'school-directory' ? null : await getRosterReply(t);
 if (rosterReply) {
   p.textContent = rosterReply;
   return;
@@ -505,8 +532,28 @@ input.addEventListener('input', () => {
         const school = btn.dataset.school;
         const code = btn.dataset.code;
 
+        const record = schools.find(s =>
+          String(s.udise) === String(code) &&
+          String(s.name).toLowerCase() === String(school).toLowerCase()
+        );
+
+        if (!record) {
+          add('विद्यालय का रिकॉर्ड स्थानीय डेटाबेस में नहीं मिला।', 'assistant');
+          return;
+        }
+
+        const schoolDetails = [
+          'विद्यालय का नाम: ' + record.name,
+          'UDISE कोड: ' + record.udise,
+          'विद्यालय का प्रकार: ' + (record.type === 'PS' ? 'Primary School (PS)' : record.type),
+          'क्षेत्र: ' + record.area,
+          'विकास खंड: ' + record.block,
+          'जनपद: ' + record.district
+        ].join('\\n');
+
         ask(
-          `विद्यालय ${school} (UDISE ${code}) के बारे में उपलब्ध inbuilt database के आधार पर जानकारी दें।`
+          'इस विद्यालय के उपलब्ध स्थानीय डेटाबेस रिकॉर्ड को स्पष्ट रूप से प्रस्तुत करें। कोई अतिरिक्त छात्र संख्या, शिक्षक विवरण, फोन नंबर या अन्य अपुष्ट जानकारी न जोड़ें।\\n\\n' + schoolDetails,
+          { source: 'school-directory', schoolRecord: record }
         );
       };
     });
