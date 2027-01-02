@@ -100,19 +100,13 @@ async function getRosterReply(message) {
       matches = matches.filter(s => s.udise === code);
     }
 
-    // Also honor school-name terms when a date/team/UDISE is included in the same question.
-    const stopWords = new Set([
-      'roster','roaster','assessment','schedule','timetable','nipun','team','teams','school','schools','composite','primary','visit','date','january','jan','2027','udise','code','number','no','id','details','all','list','member','members','name','names','naam','show','give','tell','teacher','teachers','staff','information','info','पूरी','निर्धारित','सभी','जनवरी','लिए','उनके','उनका','उनकी','सबھی','sabhi','sab','saare','saari',
-      'the','for','of','at','on','in','to','and','please','tell','show','who','which','what','about','members','member','name','names','naam','teacher','teachers','staff','information','info',
-      'hai','hain','ho','ka','ki','ke','ko','mein','me','se','par','kaun','kya','si','wala','wali','batao','bataye','batayiye','aur','bata','bataiye',
-      'में','का','की','के','को','से','पर','और','है','हैं','हूँ','हो','नाम','नामों','सदस्य','सदस्यों','शिक्षक','शिक्षकों','दिखाएं','दिखाइए','नंबर','संख्या','नाम','नामों','सदस्य','सदस्यों','शिक्षक','शिक्षकों','दिखाएं','दिखाइए','बताएं','बताइए','बताइये','बताना','पूछने','पूछा','कौन','कौनसी','कौनसा','किस','सी','विद्यालय','विद्यालयों','स्कूल','स्कूलों','टीम','निपुण','सभी','सूची','सारी','समस्त','पूरा','विवरण','जानकारी','बताओ','दें','दीजिए','दीजिये','कृपया'
-    ]);
-    const tokens = q.split(/[^a-z0-9\u0900-\u097f]+/)
-      .filter(w => (w.length > 2 || /^[12]$/.test(w)) && !stopWords.has(w) && normalize(w).length > 0 && !/^\d+$/.test(w) || /^[12]$/.test(w) && !stopWords.has(w));
-    if (tokens.length) {
+    // Apply school-name filtering only when a real roster school name is present.
+    // Do not treat words such as "date", "members", "team names", "कब" or "तारीख"
+    // as school-name tokens; that previously caused valid team/date searches to return no record.
+    if (hasKnownSchool) {
       matches = matches.filter(s => {
-        const school = normalize(s.schoolName);
-        return tokens.every(w => school.includes(normalize(w)));
+        const key = normalize(s.schoolName).replace(/^(?:ps|compositeschool|primaryschool)/, '');
+        return key.length >= 5 && qKey.includes(key);
       });
     }
     if (!matches.length) return 'इस नाम/UDISE/Team Number/तारीख के लिए January 2027 roster में रिकॉर्ड नहीं मिला। कृपया spelling या number जाँचें।';
